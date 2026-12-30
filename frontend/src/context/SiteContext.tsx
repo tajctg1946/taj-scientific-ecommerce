@@ -5,15 +5,15 @@ import type { Brand, Category, WebsiteSettings } from '../types';
 const DEFAULT_SETTINGS: WebsiteSettings = {
   company: {
     name: 'Taj Scientific & Surgical Pvt. Ltd.',
-    tagline: 'Medical & Scientific Equipment Importer & Distributor in Bangladesh',
+    tagline: 'Medical & Scientific Equipment Importer, Retailer, Indenter & Supplier in Bangladesh',
     shortDescription:
-      'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China and distributes them to healthcare institutions, laboratories, and businesses across Bangladesh.',
+      'Taj Scientific & Surgical Pvt. Ltd. is a trusted Importer, Retailer, Indenter & Supplier of medical, surgical, scientific, and laboratory equipment and chemicals across Bangladesh.',
     aboutIntroduction:
       "Taj Scientific & Surgical Pvt. Ltd. is one of Bangladesh's pioneering companies in the medical, surgical, scientific, and laboratory equipment industry. Established in 1965, we have built a legacy of more than six decades in importing, supplying, distributing, and retailing quality healthcare and scientific products.",
     businessBackground:
       "We proudly serve a diverse clientele, including hospitals, clinics, diagnostic centers, medical institutions, educational and research laboratories, healthcare professionals, Agro, Textile and other Industries, and commercial retailers across the country.\n\nWith a strong foundation built on experience, professional integrity, and customer trust, we remain committed to meeting the evolving needs of Bangladesh's healthcare and scientific sectors.",
     importAndDistribution:
-      'We coordinate direct importation of medical and scientific instruments from China and manage distribution throughout Bangladesh.',
+      'As a dedicated Importer, Retailer, Indenter & Supplier, we coordinate direct importation of medical, surgical, and scientific instruments and manage wholesale, retail, indenting, and nationwide distribution across Chattogram, Dhaka, and all districts of Bangladesh—supporting single-unit clinical purchases as well as institutional procurement enquiries.',
     productSpecializations: [
       'Laboratory Equipment & Analytical Instruments',
       'Surgical Instruments & Operating Theatre Supplies',
@@ -44,7 +44,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
     businessHours: '8:00 AM – 10:00 PM',
   },
   hero: {
-    badge: 'Direct Importer & Nationwide Distributor — Bangladesh',
+    badge: 'Importer, Retailer, Indenter & Supplier — Bangladesh',
     headline: 'Reliable Medical & Scientific Equipment for a Better Healthcare Future.',
     subheadline:
       'Taj Scientific & Surgical is one of Bangladesh’s pioneering suppliers, importers, distributors, and retailers of medical equipment, surgical instruments, laboratory equipment, and chemicals. Since 1965, the company has proudly served a distinguished clientele for over six decades, building a strong reputation for reliability, quality, and professional excellence.',
@@ -54,8 +54,8 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
   },
   whyChooseUs: [
     {
-      title: 'Direct Import & Distribution',
-      description: 'Medical and scientific instruments imported from China and distributed across Bangladesh.',
+      title: 'Importer, Retailer, Indenter & Supplier',
+      description: 'Direct importation, international indenting, retail, and wholesale supply of medical, surgical, and scientific instruments across Bangladesh.',
       icon: 'Globe2',
     },
     {
@@ -95,7 +95,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
   },
   footer: {
     description:
-      'Importing medical, surgical, and scientific instruments from China and distributing dependable healthcare equipment throughout Bangladesh.',
+      'Trusted Importer, Retailer, Indenter & Supplier of medical, surgical, and scientific instruments and chemicals throughout Bangladesh.',
     copyrightText: 'Taj Scientific & Surgical Pvt. Ltd. All rights reserved.',
   },
   paymentSettings: {

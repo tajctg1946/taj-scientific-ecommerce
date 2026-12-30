@@ -122,6 +122,61 @@ export async function getOrCreateSettings() {
         "We proudly serve a diverse clientele, including hospitals, clinics, diagnostic centers, medical institutions, educational and research laboratories, healthcare professionals, Agro, Textile and other Industries, and commercial retailers across the country.\n\nWith a strong foundation built on experience, professional integrity, and customer trust, we remain committed to meeting the evolving needs of Bangladesh's healthcare and scientific sectors.";
       dirty = true;
     }
+    if (
+      !settings.hero?.badge ||
+      settings.hero.badge === 'Direct Importer & Nationwide Distributor — Bangladesh'
+    ) {
+      settings.hero.badge = 'Importer, Retailer, Indenter & Supplier — Bangladesh';
+      dirty = true;
+    }
+    if (
+      !settings.company?.tagline ||
+      settings.company.tagline === 'Medical & Scientific Equipment Importer & Distributor in Bangladesh'
+    ) {
+      settings.company.tagline =
+        'Medical & Scientific Equipment Importer, Retailer, Indenter & Supplier in Bangladesh';
+      dirty = true;
+    }
+    if (
+      !settings.company?.shortDescription ||
+      settings.company.shortDescription.startsWith(
+        'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China'
+      )
+    ) {
+      settings.company.shortDescription =
+        'Taj Scientific & Surgical Pvt. Ltd. is a trusted Importer, Retailer, Indenter & Supplier of medical, surgical, scientific, and laboratory equipment and chemicals across Bangladesh.';
+      dirty = true;
+    }
+    if (
+      !settings.company?.importAndDistribution ||
+      settings.company.importAndDistribution.startsWith(
+        'We coordinate direct importation of medical and scientific instruments from China'
+      )
+    ) {
+      settings.company.importAndDistribution =
+        'As a dedicated Importer, Retailer, Indenter & Supplier, we coordinate direct importation of medical, surgical, and scientific instruments and manage wholesale, retail, indenting, and nationwide distribution across Chattogram, Dhaka, and all districts of Bangladesh—supporting single-unit clinical purchases as well as institutional procurement enquiries.';
+      dirty = true;
+    }
+    if (
+      !settings.footer?.description ||
+      settings.footer.description.startsWith(
+        'Importing medical, surgical, and scientific instruments from China'
+      )
+    ) {
+      settings.footer.description =
+        'Trusted Importer, Retailer, Indenter & Supplier of medical, surgical, and scientific instruments and chemicals throughout Bangladesh.';
+      dirty = true;
+    }
+    if (
+      Array.isArray(settings.whyChooseUs) &&
+      settings.whyChooseUs.length > 0 &&
+      settings.whyChooseUs[0].title === 'Direct Import & Distribution'
+    ) {
+      settings.whyChooseUs[0].title = 'Importer, Retailer, Indenter & Supplier';
+      settings.whyChooseUs[0].description =
+        'Direct importation, international indenting, retail, and wholesale supply of medical, surgical, and scientific instruments across Bangladesh.';
+      dirty = true;
+    }
     if (dirty) {
       await settings.save();
     }

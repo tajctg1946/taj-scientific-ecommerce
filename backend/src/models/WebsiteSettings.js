@@ -37,12 +37,16 @@ const websiteSettingsSchema = new mongoose.Schema(
     },
     company: {
       name: { type: String, trim: true, default: 'Taj Scientific & Surgical Pvt. Ltd.' },
-      tagline: { type: String, trim: true, default: 'Medical & Scientific Equipment Importer & Distributor in Bangladesh' },
+      tagline: {
+        type: String,
+        trim: true,
+        default: 'Medical & Scientific Equipment Importer, Retailer, Indenter & Supplier in Bangladesh',
+      },
       shortDescription: {
         type: String,
         trim: true,
         default:
-          'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China and distributes them to healthcare institutions, laboratories, and businesses across Bangladesh.',
+          'Taj Scientific & Surgical Pvt. Ltd. is a trusted Importer, Retailer, Indenter & Supplier of medical, surgical, scientific, and laboratory equipment and chemicals across Bangladesh.',
       },
       aboutIntroduction: {
         type: String,
@@ -60,7 +64,7 @@ const websiteSettingsSchema = new mongoose.Schema(
         type: String,
         trim: true,
         default:
-          'We coordinate direct importation of medical and scientific instruments from China and manage distribution across Chattogram, Dhaka, and all districts of Bangladesh—supporting single-unit clinical purchases as well as institutional procurement enquiries.',
+          'As a dedicated Importer, Retailer, Indenter & Supplier, we coordinate direct importation of medical, surgical, and scientific instruments and manage wholesale, retail, indenting, and nationwide distribution across Chattogram, Dhaka, and all districts of Bangladesh—supporting single-unit clinical purchases as well as institutional procurement enquiries.',
       },
       productSpecializations: {
         type: [String],
@@ -102,7 +106,7 @@ const websiteSettingsSchema = new mongoose.Schema(
       businessHours: { type: String, trim: true, default: '8:00 AM – 10:00 PM' },
     },
     hero: {
-      badge: { type: String, trim: true, default: 'Direct Importer & Nationwide Distributor — Bangladesh' },
+      badge: { type: String, trim: true, default: 'Importer, Retailer, Indenter & Supplier — Bangladesh' },
       headline: {
         type: String,
         trim: true,
@@ -123,8 +127,8 @@ const websiteSettingsSchema = new mongoose.Schema(
       type: [whyChooseUsItemSchema],
       default: [
         {
-          title: 'Direct Import & Distribution',
-          description: 'Medical and scientific instruments imported directly from China and supplied across Bangladesh.',
+          title: 'Importer, Retailer, Indenter & Supplier',
+          description: 'Direct importation, international indenting, retail, and wholesale supply of medical, surgical, and scientific instruments across Bangladesh.',
           icon: 'Globe2',
         },
         {
@@ -176,7 +180,7 @@ const websiteSettingsSchema = new mongoose.Schema(
         type: String,
         trim: true,
         default:
-          'Importing medical, surgical, and scientific instruments from China and distributing dependable healthcare equipment throughout Bangladesh.',
+          'Trusted Importer, Retailer, Indenter & Supplier of medical, surgical, and scientific instruments and chemicals throughout Bangladesh.',
       },
       copyrightText: {
         type: String,

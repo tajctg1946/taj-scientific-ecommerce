@@ -107,8 +107,8 @@ export const HomePage: React.FC = () => {
       'Reliable Medical & Scientific Equipment for a Better Healthcare Future.';
     return [
       primary,
-      'Direct Chinese Medical Imports Distributed Nationwide Across Bangladesh.',
-      'Precision Surgical, Diagnostic & Laboratory Instruments Built for Care.',
+      'Trusted Importer, Retailer, Indenter & Supplier Across Bangladesh.',
+      'Precision Surgical, Diagnostic & Scientific Instruments Built for Care.',
     ];
   }, [settings.hero.headline]);
 
@@ -233,7 +233,7 @@ export const HomePage: React.FC = () => {
               <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-brand-slate-light/80 pt-6 text-xs text-brand-slate">
                 <div className="flex items-center gap-2">
                   <Globe2 className="h-4 w-4 text-brand-primary" />
-                  <span>Direct Import from China</span>
+                  <span>Importer, Retailer, Indenter &amp; Supplier</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Truck className="h-4 w-4 text-brand-primary" />
@@ -544,7 +544,7 @@ export const HomePage: React.FC = () => {
               className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
             />
             <p className="mt-2 text-sm leading-relaxed text-brand-slate">
-              Dedicated import sourcing and practical healthcare equipment supply supporting buyers throughout Bangladesh.
+              Trusted Importer, Retailer, Indenter &amp; Supplier of medical, surgical, and scientific equipment across Bangladesh.
             </p>
           </div>
 

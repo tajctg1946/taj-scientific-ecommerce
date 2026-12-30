@@ -35,9 +35,11 @@ export const AboutPage: React.FC = () => {
               <div className="flex items-start gap-3">
                 <Globe2 className="mt-0.5 h-5 w-5 shrink-0 text-brand-primary" />
                 <div>
-                  <h3 className="font-heading text-sm font-bold text-brand-charcoal">Import Sourcing</h3>
+                  <h3 className="font-heading text-sm font-bold text-brand-charcoal">
+                    Importer, Retailer, Indenter &amp; Supplier
+                  </h3>
                   <p className="mt-1 text-xs leading-relaxed text-brand-slate">
-                    Medical, surgical, and scientific instruments sourced directly from manufacturing partners in China.
+                    Direct importing, international indenting, retail, and institutional supply of medical, surgical, and scientific equipment.
                   </p>
                 </div>
               </div>
@@ -63,11 +65,11 @@ export const AboutPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Import & Distribution Activities */}
+        {/* Operations — Importer, Retailer, Indenter & Supplier */}
         <section className="card-surface p-7 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Operations</p>
           <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal">
-            Import &amp; Nationwide Distribution
+            Importer, Retailer, Indenter &amp; Supplier
           </h2>
           <p className="mt-3 max-w-4xl text-sm leading-relaxed text-brand-body">{company.importAndDistribution}</p>
 
