@@ -14,6 +14,8 @@ import {
   Layers,
   Tag,
   Package,
+  Award,
+  HeartHandshake,
 } from 'lucide-react';
 import api from '../services/api';
 import { useSite } from '../context/SiteContext';
@@ -30,6 +32,8 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Truck,
   ShieldCheck,
   Microscope,
+  Award,
+  HeartHandshake,
 };
 
 function chunkByWords(sentence: string, size: number): string[] {
@@ -550,25 +554,36 @@ export const HomePage: React.FC = () => {
       {/* F. Why Choose Us */}
       <section className="border-t border-brand-slate-light/70 bg-white py-14 lg:py-16">
         <div className="container-page">
-          <div className="max-w-2xl">
+          <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Our Business Strengths</p>
             <ScrollFadeHeading
-              text={`Why Choose ${settings.company.name}`}
+              text="Why Choose Taj Scientific & Surgical?"
               atTop={atTop}
               className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
             />
-            <p className="mt-2 text-sm leading-relaxed text-brand-slate">
-              Trusted Importer, Retailer, Indenter &amp; Supplier of medical, surgical, and scientific equipment across Bangladesh.
+            <p className="mt-2 font-heading text-base font-semibold text-brand-primary sm:text-lg">
+              More Than Six Decades of Trust, Quality &amp; Commitment
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-brand-body">
+              Since 1965, we have built our reputation on more than just supplying products. We believe in earning our customers&apos; trust through honest advice, transparent business practices, dependable products, and lasting relationships.
+            </p>
+            <p className="mt-2.5 text-sm leading-relaxed text-brand-slate">
+              Whether you are purchasing a single medical device or sourcing equipment for an entire institution, our priority is to help you make the right choice with confidence.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {settings.whyChooseUs.map((item, idx) => {
               const Icon = ICON_MAP[item.icon || 'ShieldCheck'] || ShieldCheck;
               return (
-                <div key={`${item.title}-${idx}`} className="card-surface p-6">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-md bg-brand-primary-tint text-brand-primary">
-                    <Icon className="h-5 w-5" />
+                <div key={`${item.title}-${idx}`} className="card-surface flex flex-col p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-md bg-brand-primary-tint text-brand-primary">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-heading text-xs font-bold tracking-wider text-brand-gold">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
                   </div>
                   <h3 className="mt-4 font-heading text-base font-bold text-brand-charcoal">{item.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-brand-slate">{item.description}</p>
