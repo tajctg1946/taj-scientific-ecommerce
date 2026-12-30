@@ -42,6 +42,10 @@ export const HomePage: React.FC = () => {
   const [atTop, setAtTop] = useState(true);
   const categoryTrackRef = useRef<HTMLDivElement | null>(null);
   const categoryPausedRef = useRef(false);
+  const categoryDirectionRef = useRef<1 | -1>(1); // 1 = right-to-left (←), -1 = left-to-right (→)
+  const categoryNudgeRemainingRef = useRef(0);
+  const categoryScrollPosRef = useRef<number | null>(null);
+  const [categoryDirection, setCategoryDirection] = useState<'rtl' | 'ltr'>('rtl');
 
   const activeClients = useMemo(
     () => (settings.clients || []).filter((c) => c.isActive !== false),
@@ -61,7 +65,7 @@ export const HomePage: React.FC = () => {
     return Array.from({ length: repeatCount }).flatMap(() => brands);
   }, [brands]);
 
-  // Smooth horizontal auto-scroll for real MongoDB categories (pauses on hover/touch)
+  // Smooth horizontal auto-scroll + click-nudge for real MongoDB categories (supports both directions seamlessly)
   useEffect(() => {
     if (categories.length <= 1) return;
     let rafId = 0;
@@ -72,11 +76,40 @@ export const HomePage: React.FC = () => {
       const dt = Math.min(64, now - lastTime);
       lastTime = now;
 
-      if (el && !categoryPausedRef.current) {
-        el.scrollLeft += (dt * 42) / 1000; // ~42px/sec smooth horizontal glide
+      if (el) {
         const halfWidth = el.scrollWidth / 2;
-        if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
-          el.scrollLeft -= halfWidth;
+        if (halfWidth > 0) {
+          if (categoryScrollPosRef.current === null) {
+            categoryScrollPosRef.current = el.scrollLeft;
+          } else if (categoryPausedRef.current && Math.abs(categoryNudgeRemainingRef.current) < 0.5) {
+            // Respect manual touch/trackpad scrolling while paused
+            categoryScrollPosRef.current = el.scrollLeft;
+          }
+
+          let delta = 0;
+
+          // Smooth eased click nudge (runs immediately inside rAF so browser never cancels it)
+          if (Math.abs(categoryNudgeRemainingRef.current) >= 0.5) {
+            const stepNudge = categoryNudgeRemainingRef.current * Math.min(1, (dt / 1000) * 10);
+            categoryNudgeRemainingRef.current -= stepNudge;
+            delta += stepNudge;
+          } else if (categoryNudgeRemainingRef.current !== 0) {
+            delta += categoryNudgeRemainingRef.current;
+            categoryNudgeRemainingRef.current = 0;
+          }
+
+          // Continuous smooth glide in the active direction (pauses on card hover/touch)
+          if (!categoryPausedRef.current) {
+            delta += categoryDirectionRef.current * ((dt * 45) / 1000);
+          }
+
+          if (delta !== 0) {
+            let nextScroll = categoryScrollPosRef.current + delta;
+            while (nextScroll >= halfWidth) nextScroll -= halfWidth;
+            while (nextScroll < 0) nextScroll += halfWidth;
+            categoryScrollPosRef.current = nextScroll;
+            el.scrollLeft = nextScroll;
+          }
         }
       }
       rafId = window.requestAnimationFrame(step);
@@ -86,10 +119,13 @@ export const HomePage: React.FC = () => {
     return () => window.cancelAnimationFrame(rafId);
   }, [categories.length]);
 
-  const nudgeCategories = (direction: -1 | 1) => {
-    const el = categoryTrackRef.current;
-    if (!el) return;
-    el.scrollBy({ left: direction * 300, behavior: 'smooth' });
+  const handleCategoryDirectionClick = (dir: 'rtl' | 'ltr') => {
+    const sign: 1 | -1 = dir === 'rtl' ? 1 : -1;
+    setCategoryDirection(dir);
+    categoryDirectionRef.current = sign;
+    // Left button (<) moves cards right-to-left (scrollLeft increases);
+    // Right button (>) moves cards left-to-right (scrollLeft decreases).
+    categoryNudgeRemainingRef.current += sign * 300;
   };
 
   useEffect(() => {
@@ -345,20 +381,30 @@ export const HomePage: React.FC = () => {
             </div>
             <div className="flex items-center gap-3">
               {categories.length > 1 && (
-                <div className="hidden items-center gap-1.5 sm:flex">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => nudgeCategories(-1)}
-                    aria-label="Scroll categories left"
-                    className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-slate-light bg-white text-brand-charcoal transition-colors hover:border-brand-primary hover:text-brand-primary"
+                    onClick={() => handleCategoryDirectionClick('rtl')}
+                    aria-label="Move categories right to left"
+                    title="Move right to left"
+                    className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                      categoryDirection === 'rtl'
+                        ? 'border-brand-primary bg-brand-primary-tint text-brand-primary'
+                        : 'border-brand-slate-light bg-white text-brand-charcoal hover:border-brand-primary hover:text-brand-primary'
+                    }`}
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => nudgeCategories(1)}
-                    aria-label="Scroll categories right"
-                    className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-slate-light bg-white text-brand-charcoal transition-colors hover:border-brand-primary hover:text-brand-primary"
+                    onClick={() => handleCategoryDirectionClick('ltr')}
+                    aria-label="Move categories left to right"
+                    title="Move left to right"
+                    className={`flex h-8 w-8 items-center justify-center rounded-md border transition-colors ${
+                      categoryDirection === 'ltr'
+                        ? 'border-brand-primary bg-brand-primary-tint text-brand-primary'
+                        : 'border-brand-slate-light bg-white text-brand-charcoal hover:border-brand-primary hover:text-brand-primary'
+                    }`}
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
