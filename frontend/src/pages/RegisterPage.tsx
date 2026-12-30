@@ -7,6 +7,7 @@ import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { PasswordInput } from '../components/ui/PasswordInput';
 import { OtpVerifyCard } from '../components/auth/OtpVerifyCard';
 import { extractErrorMessage } from '../utils/format';
 
@@ -24,6 +25,9 @@ const registerSchema = z
       }),
     password: z.string().min(8, 'Password must be at least 8 characters long.').max(128),
     confirmPassword: z.string().min(1, 'Please confirm your password.'),
+    acceptTerms: z.boolean().refine((val) => val === true, {
+      message: 'Please agree to the Terms & Conditions and Privacy Policy to continue.',
+    }),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: 'Passwords do not match.',
@@ -142,12 +146,11 @@ export const RegisterPage: React.FC = () => {
                 <label htmlFor="reg-pass" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
                   Password <span className="text-red-500">*</span>
                 </label>
-                <input
+                <PasswordInput
                   id="reg-pass"
-                  type="password"
+                  autoComplete="new-password"
                   placeholder="Minimum 8 characters"
                   {...register('password')}
-                  className="input-field"
                 />
                 {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
               </div>
@@ -156,14 +159,48 @@ export const RegisterPage: React.FC = () => {
                 <label htmlFor="reg-confirm" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
                   Confirm Password <span className="text-red-500">*</span>
                 </label>
-                <input
+                <PasswordInput
                   id="reg-confirm"
-                  type="password"
+                  autoComplete="new-password"
                   placeholder="Re-enter your password"
                   {...register('confirmPassword')}
-                  className="input-field"
                 />
                 {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
+              </div>
+
+              <div className="rounded-md border border-brand-slate-light/90 bg-brand-surface/70 p-3.5">
+                <label htmlFor="reg-terms" className="flex cursor-pointer items-start gap-2.5">
+                  <input
+                    id="reg-terms"
+                    type="checkbox"
+                    {...register('acceptTerms')}
+                    className="mt-0.5 h-4 w-4 shrink-0 rounded border-brand-slate-light accent-brand-primary focus:ring-2 focus:ring-brand-primary/30"
+                  />
+                  <span className="text-xs leading-relaxed text-brand-body">
+                    I agree to the{' '}
+                    <Link
+                      to="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-brand-primary underline-offset-2 hover:underline"
+                    >
+                      Terms &amp; Conditions
+                    </Link>{' '}
+                    and{' '}
+                    <Link
+                      to="/privacy-policy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-brand-primary underline-offset-2 hover:underline"
+                    >
+                      Privacy Policy
+                    </Link>{' '}
+                    of Taj Scientific &amp; Surgical Pvt. Ltd. <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                {errors.acceptTerms && (
+                  <p className="mt-1.5 pl-6 text-xs text-red-600">{errors.acceptTerms.message}</p>
+                )}
               </div>
 
               <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-2.5">

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 import api from '../services/api';
+import { PasswordInput } from '../components/ui/PasswordInput';
 import { extractErrorMessage } from '../utils/format';
 
 export const ResetPasswordPage: React.FC = () => {
@@ -79,28 +80,26 @@ export const ResetPasswordPage: React.FC = () => {
             <label htmlFor="rp-pass" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
               New Password
             </label>
-            <input
+            <PasswordInput
               id="rp-pass"
-              type="password"
               required
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="input-field"
             />
           </div>
           <div>
             <label htmlFor="rp-confirm" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
               Confirm New Password
             </label>
-            <input
+            <PasswordInput
               id="rp-confirm"
-              type="password"
               required
+              autoComplete="new-password"
               value={confirm}
               onChange={(e) => setConfirm(e.target.value)}
               placeholder="Re-enter new password"
-              className="input-field"
             />
           </div>
           <button type="submit" disabled={submitting} className="btn-primary w-full py-2.5">

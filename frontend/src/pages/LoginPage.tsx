@@ -7,6 +7,7 @@ import { Lock, Mail, ShieldCheck, AlertCircle, KeyRound } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { PasswordInput } from '../components/ui/PasswordInput';
 import { OtpVerifyCard } from '../components/auth/OtpVerifyCard';
 import { extractErrorMessage } from '../utils/format';
 import type { User } from '../types';
@@ -222,17 +223,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ adminMode = false }) => {
                       </Link>
                     )}
                   </div>
-                  <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-brand-slate" />
-                    <input
-                      id="login-password"
-                      type="password"
-                      autoComplete="current-password"
-                      placeholder="Enter your password"
-                      {...register('password')}
-                      className="input-field pl-9"
-                    />
-                  </div>
+                  <PasswordInput
+                    id="login-password"
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    leftIcon={<Lock className="h-4 w-4" />}
+                    {...register('password')}
+                  />
                   {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
                 </div>
 

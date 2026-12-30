@@ -28,6 +28,7 @@ import {
   getPaymentStatusClass,
 } from '../utils/format';
 import { EmptyState } from '../components/ui/EmptyState';
+import { PasswordInput } from '../components/ui/PasswordInput';
 
 type AccountTab = 'orders' | 'profile' | 'addresses';
 
@@ -304,24 +305,22 @@ export const AccountDashboardPage: React.FC = () => {
                 </h2>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-brand-charcoal">Current Password</label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     required
+                    autoComplete="current-password"
                     value={currentPassword}
                     onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="input-field"
                   />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-brand-charcoal">New Password</label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     required
                     minLength={8}
+                    autoComplete="new-password"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Minimum 8 characters"
-                    className="input-field"
                   />
                 </div>
                 <button type="submit" disabled={savingPass} className="btn-secondary">
