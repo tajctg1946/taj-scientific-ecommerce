@@ -72,4 +72,8 @@ router.delete('/faqs/:id', adminController.adminDeleteFaq);
 // Activity logs
 router.get('/activity-logs', adminController.adminListActivityLogs);
 
+// Newsletter subscribers
+router.get('/newsletter', adminController.adminListNewsletterSubscribers);
+router.delete('/newsletter/:id', adminController.adminDeleteNewsletterSubscriber);
+
 export default router;

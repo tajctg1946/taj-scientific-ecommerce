@@ -10,6 +10,8 @@ import {
   Settings,
   HelpCircle,
   ClipboardList,
+  Building2,
+  Newspaper,
   LogOut,
   ExternalLink,
   Menu,
@@ -26,6 +28,8 @@ const ADMIN_NAV = [
   { to: '/admin/brands', label: 'Brands', icon: Tag },
   { to: '/admin/customers', label: 'Users & Customers', icon: Users },
   { to: '/admin/settings', label: 'Settings & CMS', icon: Settings },
+  { to: '/admin/clients', label: 'Our Clients', icon: Building2 },
+  { to: '/admin/media', label: 'Media & Newsletter', icon: Newspaper },
   { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle },
   { to: '/admin/logs', label: 'Activity Logs', icon: ClipboardList },
 ];

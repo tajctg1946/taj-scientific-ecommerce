@@ -12,6 +12,8 @@ import { HomePage } from './pages/HomePage';
 import { ProductsPage } from './pages/ProductsPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 import { AboutPage } from './pages/AboutPage';
+import { ClientsPage } from './pages/ClientsPage';
+import { MediaNewsletterPage } from './pages/MediaNewsletterPage';
 import { ContactPage } from './pages/ContactPage';
 import { FaqPage } from './pages/FaqPage';
 import { LegalPage } from './pages/LegalPage';
@@ -30,6 +32,8 @@ import { AdminBrandsPage } from './pages/admin/AdminBrandsPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { AdminClientsPage } from './pages/admin/AdminClientsPage';
+import { AdminMediaNewsletterPage } from './pages/admin/AdminMediaNewsletterPage';
 import { AdminFaqsPage } from './pages/admin/AdminFaqsPage';
 import { AdminActivityLogsPage } from './pages/admin/AdminActivityLogsPage';
 
@@ -67,6 +71,8 @@ export const App: React.FC = () => {
                   <Route path="/products" element={<ProductsPage />} />
                   <Route path="/products/:slug" element={<ProductDetailPage />} />
                   <Route path="/about" element={<AboutPage />} />
+                  <Route path="/clients" element={<ClientsPage />} />
+                  <Route path="/media" element={<MediaNewsletterPage />} />
                   <Route path="/contact" element={<ContactPage />} />
                   <Route path="/faq" element={<FaqPage />} />
                   <Route path="/privacy-policy" element={<LegalPage mode="privacy" />} />
@@ -112,6 +118,8 @@ export const App: React.FC = () => {
                   <Route path="brands" element={<AdminBrandsPage />} />
                   <Route path="customers" element={<AdminCustomersPage />} />
                   <Route path="settings" element={<AdminSettingsPage />} />
+                  <Route path="clients" element={<AdminClientsPage />} />
+                  <Route path="media" element={<AdminMediaNewsletterPage />} />
                   <Route path="faqs" element={<AdminFaqsPage />} />
                   <Route path="logs" element={<AdminActivityLogsPage />} />
                 </Route>

@@ -168,10 +168,21 @@ export const HomePage: React.FC = () => {
               transition={{ duration: 0.4 }}
               className="lg:col-span-7"
             >
-              <span className="inline-flex items-center gap-2 rounded-md border border-brand-primary/20 bg-brand-primary-tint px-3 py-1 text-xs font-semibold tracking-wide text-brand-primary">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
-                {settings.hero.badge}
-              </span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span className="inline-flex items-center gap-2 rounded-md border border-brand-primary/20 bg-brand-primary-tint px-3 py-1 text-xs font-semibold tracking-wide text-brand-primary">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
+                  {settings.hero.badge}
+                </span>
+
+                {/* Classic Heritage Slogan Signature Lockup */}
+                <span className="inline-flex items-center gap-2.5 text-brand-gold-dark">
+                  <span className="hidden h-px w-6 bg-brand-gold/60 sm:inline-block" aria-hidden="true" />
+                  <span className="font-signature text-2xl font-bold leading-none tracking-normal sm:text-[1.7rem]">
+                    Serving Since 1965
+                  </span>
+                  <span className="h-px w-6 bg-brand-gold/60" aria-hidden="true" />
+                </span>
+              </div>
 
               <div className="mt-5 flex min-h-[116px] items-center sm:min-h-[136px] lg:min-h-[156px]">
                 <AnimatePresence mode="wait">
@@ -324,6 +335,9 @@ export const HomePage: React.FC = () => {
                 style={{ originX: 0 }}
                 className="mt-3 h-1 w-14 rounded bg-brand-primary"
               />
+              <p className="mt-3 font-signature text-2xl font-semibold text-brand-gold-dark">
+                Serving Since 1965
+              </p>
             </div>
             <div className="space-y-4 lg:col-span-7">
               <p className="text-base leading-relaxed text-brand-body">{settings.company.shortDescription}</p>

@@ -7,6 +7,7 @@ import User from '../models/User.js';
 import Address from '../models/Address.js';
 import Cart from '../models/Cart.js';
 import FAQ from '../models/FAQ.js';
+import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
 import AdminActivityLog from '../models/AdminActivityLog.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -757,6 +758,8 @@ export const adminUpdateSettings = asyncHandler(async (req, res) => {
     'footer',
     'paymentSettings',
     'deliverySettings',
+    'clients',
+    'mediaPosts',
   ];
 
   const updatedSections = [];
@@ -856,4 +859,23 @@ export const adminListActivityLogs = asyncHandler(async (req, res) => {
     logs,
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   });
+});
+
+/* ==================== NEWSLETTER SUBSCRIBERS ==================== */
+
+export const adminListNewsletterSubscribers = asyncHandler(async (_req, res) => {
+  const subscribers = await NewsletterSubscriber.find().sort({ createdAt: -1 }).lean();
+  res.json({ success: true, subscribers });
+});
+
+export const adminDeleteNewsletterSubscriber = asyncHandler(async (req, res) => {
+  const removed = await NewsletterSubscriber.findByIdAndDelete(req.params.id);
+  if (!removed) throw new AppError('Subscriber not found.', 404);
+  await logAdminActivity(req, {
+    action: 'DELETE_SUBSCRIBER',
+    entityType: 'NewsletterSubscriber',
+    entityId: removed._id,
+    summary: `Removed newsletter subscriber ${removed.email}`,
+  });
+  res.json({ success: true, message: 'Subscriber removed.' });
 });

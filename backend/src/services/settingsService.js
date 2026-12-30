@@ -177,6 +177,20 @@ export async function getOrCreateSettings() {
         'Direct importation, international indenting, retail, and wholesale supply of medical, surgical, and scientific instruments across Bangladesh.';
       dirty = true;
     }
+    if (
+      Array.isArray(settings.company?.productSpecializations) &&
+      settings.company.productSpecializations.includes('Surgical Instruments & Operating Theatre Supplies')
+    ) {
+      settings.company.productSpecializations = [
+        'Laboratory Equipment & Analytical Instruments',
+        'Surgical Instruments & Medical Equipment',
+        'Diagnostic & Lab Reagents',
+        'Laboratory and Industrial Chemicals',
+        'Medical Consumables & Clinical Disposables',
+        'Dental & Safety Equipment',
+      ];
+      dirty = true;
+    }
     if (dirty) {
       await settings.save();
     }

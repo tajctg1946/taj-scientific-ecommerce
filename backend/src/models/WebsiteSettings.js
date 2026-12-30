@@ -27,6 +27,33 @@ const deliveryAreaSchema = new mongoose.Schema(
   { _id: false }
 );
 
+const clientEntrySchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 160 },
+    sector: { type: String, trim: true, default: 'Hospital & Healthcare', maxlength: 100 },
+    location: { type: String, trim: true, default: 'Bangladesh', maxlength: 120 },
+    description: { type: String, trim: true, default: '', maxlength: 400 },
+    logoUrl: { type: String, trim: true, default: '' },
+    logoPublicId: { type: String, trim: true, default: '' },
+    isActive: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
+const mediaPostSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 220 },
+    category: { type: String, trim: true, default: 'Company News', maxlength: 80 },
+    publishedDate: { type: String, trim: true, default: '' },
+    summary: { type: String, trim: true, default: '', maxlength: 500 },
+    content: { type: String, trim: true, default: '', maxlength: 5000 },
+    imageUrl: { type: String, trim: true, default: '' },
+    imagePublicId: { type: String, trim: true, default: '' },
+    isPublished: { type: Boolean, default: true },
+  },
+  { _id: true }
+);
+
 const websiteSettingsSchema = new mongoose.Schema(
   {
     key: {
@@ -70,9 +97,9 @@ const websiteSettingsSchema = new mongoose.Schema(
         type: [String],
         default: [
           'Laboratory Equipment & Analytical Instruments',
-          'Surgical Instruments & Operating Theatre Supplies',
-          'Diagnostic & Patient Monitoring Equipment',
-          'Hospital Furniture & Ward Equipment',
+          'Surgical Instruments & Medical Equipment',
+          'Diagnostic & Lab Reagents',
+          'Laboratory and Industrial Chemicals',
           'Medical Consumables & Clinical Disposables',
           'Dental & Safety Equipment',
         ],
@@ -246,6 +273,14 @@ const websiteSettingsSchema = new mongoose.Schema(
         trim: true,
         default: 'Heavy or sensitive laboratory apparatus may require specialized transport coordination.',
       },
+    },
+    clients: {
+      type: [clientEntrySchema],
+      default: [],
+    },
+    mediaPosts: {
+      type: [mediaPostSchema],
+      default: [],
     },
   },
   { timestamps: true }

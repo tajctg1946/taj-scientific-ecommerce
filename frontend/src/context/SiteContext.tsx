@@ -16,9 +16,9 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
       'As a dedicated Importer, Retailer, Indenter & Supplier, we coordinate direct importation of medical, surgical, and scientific instruments and manage wholesale, retail, indenting, and nationwide distribution across Chattogram, Dhaka, and all districts of Bangladesh—supporting single-unit clinical purchases as well as institutional procurement enquiries.',
     productSpecializations: [
       'Laboratory Equipment & Analytical Instruments',
-      'Surgical Instruments & Operating Theatre Supplies',
-      'Diagnostic & Patient Monitoring Equipment',
-      'Hospital Furniture & Ward Equipment',
+      'Surgical Instruments & Medical Equipment',
+      'Diagnostic & Lab Reagents',
+      'Laboratory and Industrial Chemicals',
       'Medical Consumables & Clinical Disposables',
       'Dental & Safety Equipment',
     ],
@@ -128,6 +128,8 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
     deliveryAreas: [],
     notes: '',
   },
+  clients: [],
+  mediaPosts: [],
 };
 
 interface SiteContextValue {

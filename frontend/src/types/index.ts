@@ -217,6 +217,29 @@ export interface DeliveryArea {
   isActive: boolean;
 }
 
+export interface ClientEntry {
+  _id?: string;
+  name: string;
+  sector: string;
+  location: string;
+  description?: string;
+  logoUrl?: string;
+  logoPublicId?: string;
+  isActive: boolean;
+}
+
+export interface MediaPost {
+  _id?: string;
+  title: string;
+  category: string;
+  publishedDate: string;
+  summary: string;
+  content: string;
+  imageUrl?: string;
+  imagePublicId?: string;
+  isPublished: boolean;
+}
+
 export interface WebsiteSettings {
   company: {
     name: string;
@@ -290,6 +313,8 @@ export interface WebsiteSettings {
     deliveryAreas: DeliveryArea[];
     notes: string;
   };
+  clients?: ClientEntry[];
+  mediaPosts?: MediaPost[];
 }
 
 export interface PaginationMeta {

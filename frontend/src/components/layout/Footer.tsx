@@ -36,6 +36,8 @@ export const Footer: React.FC = () => {
                 { to: '/', label: 'Home' },
                 { to: '/about', label: 'About Us' },
                 { to: '/products', label: 'Products' },
+                { to: '/clients', label: 'Our Clients' },
+                { to: '/media', label: 'Media & Newsletter' },
                 { to: '/contact', label: 'Contact Us' },
                 { to: '/faq', label: 'FAQ' },
                 { to: '/account', label: 'Customer Account' },

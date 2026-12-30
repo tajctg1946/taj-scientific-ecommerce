@@ -39,7 +39,7 @@ export const AboutPage: React.FC = () => {
                     Importer, Retailer, Indenter &amp; Supplier
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-brand-slate">
-                    Direct importing, international indenting, retail, and institutional supply of medical, surgical, and scientific equipment.
+                    Medical, Surgical, Scientific instruments and Chemicals sourced from the best selected manufacturing partner and supplier nationwide and globally.
                   </p>
                 </div>
               </div>

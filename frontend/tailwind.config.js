@@ -24,6 +24,7 @@ export default {
       fontFamily: {
         heading: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+        signature: ['"Dancing Script"', 'Georgia', 'cursive'],
       },
       boxShadow: {
         card: '0 1px 3px rgba(14, 53, 64, 0.06), 0 4px 12px rgba(14, 53, 64, 0.03)',

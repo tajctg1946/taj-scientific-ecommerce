@@ -11,5 +11,6 @@ router.get('/products', catalogController.getPublicProducts);
 router.get('/products/autocomplete', catalogController.searchAutocomplete);
 router.get('/products/:slug', catalogController.getProductBySlug);
 router.get('/faqs', catalogController.getPublicFaqs);
+router.post('/newsletter/subscribe', catalogController.subscribeNewsletter);
 
 export default router;

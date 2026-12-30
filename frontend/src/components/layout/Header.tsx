@@ -201,6 +201,8 @@ export const Header: React.FC = () => {
           {[
             { to: '/products', label: 'Products' },
             { to: '/about', label: 'About Us' },
+            { to: '/clients', label: 'Our Clients' },
+            { to: '/media', label: 'Media & Newsletter' },
             { to: '/contact', label: 'Contact Us' },
             { to: '/faq', label: 'FAQ' },
           ].map((item) => (
@@ -208,7 +210,7 @@ export const Header: React.FC = () => {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `rounded-md px-3.5 py-2 text-sm font-medium transition-colors ${
+                `whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-brand-primary-tint text-brand-primary font-semibold'
                     : 'text-brand-charcoal hover:bg-brand-surface hover:text-brand-primary'
@@ -495,6 +497,8 @@ export const Header: React.FC = () => {
                   { to: '/', label: 'Home' },
                   { to: '/products', label: 'All Products' },
                   { to: '/about', label: 'About Us' },
+                  { to: '/clients', label: 'Our Clients' },
+                  { to: '/media', label: 'Media & Newsletter' },
                   { to: '/contact', label: 'Contact Us' },
                   { to: '/faq', label: 'FAQ' },
                   { to: '/cart', label: `Cart (${cart.itemCount})` },

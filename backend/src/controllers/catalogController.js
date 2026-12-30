@@ -3,6 +3,7 @@ import Category from '../models/Category.js';
 import Brand from '../models/Brand.js';
 import Product from '../models/Product.js';
 import FAQ from '../models/FAQ.js';
+import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { getOrCreateSettings } from '../services/settingsService.js';
@@ -293,4 +294,32 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
 export const getPublicFaqs = asyncHandler(async (_req, res) => {
   const faqs = await FAQ.find({ isPublished: true }).sort({ displayOrder: 1, createdAt: 1 }).lean();
   res.json({ success: true, faqs });
+});
+
+export const subscribeNewsletter = asyncHandler(async (req, res) => {
+  const email = String(req.body.email || '').trim().toLowerCase();
+  const name = String(req.body.name || '').trim().slice(0, 120);
+  const organization = String(req.body.organization || '').trim().slice(0, 160);
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new AppError('Please enter a valid email address.', 400);
+  }
+
+  const existing = await NewsletterSubscriber.findOne({ email });
+  if (existing) {
+    existing.name = name || existing.name;
+    existing.organization = organization || existing.organization;
+    existing.isActive = true;
+    await existing.save();
+    return res.json({
+      success: true,
+      message: 'You are subscribed to Taj Scientific & Surgical Pvt. Ltd. updates.',
+    });
+  }
+
+  await NewsletterSubscriber.create({ email, name, organization, isActive: true });
+  res.status(201).json({
+    success: true,
+    message: 'Thank you for subscribing to our newsletter.',
+  });
 });
