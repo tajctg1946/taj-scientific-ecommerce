@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   PhoneCall,
@@ -32,11 +32,44 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Microscope,
 };
 
+function chunkByThreeWords(sentence: string): string[] {
+  const words = sentence.trim().split(/\s+/).filter(Boolean);
+  const chunks: string[] = [];
+  for (let i = 0; i < words.length; i += 3) {
+    chunks.push(words.slice(i, i + 3).join(' '));
+  }
+  return chunks;
+}
+
 export const HomePage: React.FC = () => {
   const { settings, categories, brands, loading: siteLoading } = useSite();
   const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
   const [latestProducts, setLatestProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
+  const [headlineIndex, setHeadlineIndex] = useState(0);
+
+  const heroHeadlines = useMemo(() => {
+    const primary =
+      settings.hero.headline ||
+      'Reliable Medical & Scientific Equipment for a Better Healthcare Future.';
+    return [
+      primary,
+      'Direct Chinese Medical Imports Distributed Nationwide Across Bangladesh.',
+      'Precision Surgical, Diagnostic & Laboratory Instruments Built for Care.',
+    ];
+  }, [settings.hero.headline]);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setHeadlineIndex((prev) => (prev + 1) % heroHeadlines.length);
+    }, 5200);
+    return () => window.clearInterval(interval);
+  }, [heroHeadlines.length]);
+
+  const activeHeadlineChunks = useMemo(
+    () => chunkByThreeWords(heroHeadlines[headlineIndex] || heroHeadlines[0]),
+    [heroHeadlines, headlineIndex]
+  );
 
   useEffect(() => {
     let active = true;
@@ -87,20 +120,58 @@ export const HomePage: React.FC = () => {
                 {settings.hero.badge}
               </span>
 
-              <h1 className="mt-5 font-heading text-3xl font-extrabold leading-[1.15] text-brand-charcoal sm:text-4xl lg:text-[2.75rem]">
-                {settings.hero.headline}
-              </h1>
+              <div className="mt-5 flex min-h-[116px] items-center sm:min-h-[136px] lg:min-h-[156px]">
+                <AnimatePresence mode="wait">
+                  <motion.h1
+                    key={headlineIndex}
+                    initial="hidden"
+                    animate="visible"
+                    exit="exit"
+                    className="font-heading text-3xl font-extrabold leading-[1.16] text-brand-charcoal sm:text-4xl lg:text-[2.75rem]"
+                  >
+                    {activeHeadlineChunks.map((chunk, idx) => (
+                      <motion.span
+                        key={`${headlineIndex}-${idx}`}
+                        variants={{
+                          hidden: { opacity: 0, y: 10 },
+                          visible: {
+                            opacity: 1,
+                            y: 0,
+                            transition: {
+                              delay: idx * 0.24,
+                              duration: 0.45,
+                              ease: [0.22, 1, 0.36, 1],
+                            },
+                          },
+                          exit: {
+                            opacity: 0,
+                            y: -8,
+                            transition: {
+                              delay: idx * 0.16,
+                              duration: 0.32,
+                              ease: [0.4, 0, 1, 1],
+                            },
+                          },
+                        }}
+                        className="inline-block mr-[0.28em]"
+                      >
+                        {chunk}
+                      </motion.span>
+                    ))}
+                  </motion.h1>
+                </AnimatePresence>
+              </div>
 
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-brand-body sm:text-lg">
                 {settings.hero.subheadline}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3.5">
-                <Link to="/products" className="btn-primary px-6 py-3 text-sm">
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <Link to="/products" className="btn-primary px-8 py-4 text-sm sm:text-[15px]">
                   {settings.hero.primaryCtaLabel || 'Shop Products'}
                   <ArrowRight className="h-4 w-4" />
                 </Link>
-                <Link to="/contact" className="btn-secondary px-6 py-3 text-sm">
+                <Link to="/contact" className="btn-secondary px-8 py-4 text-sm sm:text-[15px]">
                   <PhoneCall className="h-4 w-4 text-brand-primary" />
                   {settings.hero.secondaryCtaLabel || 'Contact Us'}
                 </Link>
@@ -129,7 +200,7 @@ export const HomePage: React.FC = () => {
               transition={{ duration: 0.45, delay: 0.08 }}
               className="lg:col-span-5"
             >
-              <div className="overflow-hidden rounded-lg border border-brand-slate-light bg-brand-primary-deep shadow-card">
+              <div className="overflow-hidden rounded-xl border border-brand-slate-light bg-brand-primary-deep shadow-card">
                 {settings.hero.imageUrl ? (
                   <img
                     src={settings.hero.imageUrl}
@@ -137,22 +208,22 @@ export const HomePage: React.FC = () => {
                     className="aspect-[4/3] w-full object-cover"
                   />
                 ) : (
-                  <div className="relative flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-brand-primary-deep via-brand-primary to-[#144B59] p-7 text-white">
-                    <div className="flex items-center justify-between">
-                      <span className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/90">
+                  <div className="relative flex min-h-[340px] flex-col justify-between bg-gradient-to-br from-brand-primary-deep via-brand-primary to-[#144B59] p-8 text-white sm:p-9 lg:p-10">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="rounded-md border border-white/20 bg-white/10 px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/90">
                         {settings.company.name}
                       </span>
-                      <Microscope className="h-6 w-6 text-brand-gold" />
+                      <Microscope className="h-6 w-6 shrink-0 text-brand-gold" />
                     </div>
 
-                    <div className="my-auto py-4">
+                    <div className="my-auto py-7">
                       <p className="text-xs font-semibold uppercase tracking-widest text-brand-gold">
                         Supply Scope
                       </p>
-                      <h2 className="mt-2 font-heading text-xl font-bold leading-snug text-white sm:text-2xl">
+                      <h2 className="mt-2.5 font-heading text-xl font-bold leading-snug text-white sm:text-2xl">
                         Clinical, Laboratory &amp; Surgical Instrumentation
                       </h2>
-                      <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs text-white/85">
+                      <div className="mt-6 grid grid-cols-1 gap-3.5 text-xs text-white/90 sm:grid-cols-2 sm:gap-4">
                         {[
                           'Laboratory Equipment',
                           'Surgical Instruments',
@@ -161,16 +232,16 @@ export const HomePage: React.FC = () => {
                         ].map((item) => (
                           <div
                             key={item}
-                            className="flex items-center gap-2 rounded border border-white/15 bg-white/10 px-3 py-2"
+                            className="flex items-center gap-2.5 rounded-md border border-white/20 bg-white/10 px-4 py-3.5 sm:px-5 sm:py-4"
                           >
-                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
-                            <span className="truncate">{item}</span>
+                            <span className="h-2 w-2 shrink-0 rounded-full bg-brand-gold" />
+                            <span className="font-medium leading-snug">{item}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-white/15 pt-3 text-xs text-white/75">
+                    <div className="flex items-center justify-between border-t border-white/15 pt-4 text-xs text-white/80">
                       <span>Direct Enquiries: {settings.company.phone}</span>
                       <span className="font-semibold text-white">Bangladesh</span>
                     </div>

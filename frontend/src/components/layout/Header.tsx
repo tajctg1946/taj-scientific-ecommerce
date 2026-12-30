@@ -45,11 +45,33 @@ export const Header: React.FC = () => {
   const navigate = useNavigate();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [topBannerVisible, setTopBannerVisible] = useState(true);
+  const lastScrollYRef = useRef(0);
   const [searchTerm, setSearchTerm] = useState('');
   const [suggestions, setSuggestions] = useState<AutocompleteResult | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY || 0;
+      const delta = currentY - lastScrollYRef.current;
+
+      if (currentY <= 16) {
+        setTopBannerVisible(true);
+      } else if (delta > 8 && currentY > 40) {
+        setTopBannerVisible(false);
+      } else if (delta < -8) {
+        setTopBannerVisible(true);
+      }
+
+      lastScrollYRef.current = currentY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
@@ -101,9 +123,17 @@ export const Header: React.FC = () => {
 
   return (
     <header className="sticky top-0 z-40 border-b border-brand-slate-light bg-white shadow-header">
-      {/* Top Corporate Info Strip */}
-      <div className="bg-brand-primary-deep text-xs text-white/90">
-        <div className="container-page flex flex-wrap items-center justify-between gap-2 py-2">
+      {/* Top Corporate Info Strip — rolls up on scroll down, rolls down on scroll up */}
+      <motion.div
+        initial={false}
+        animate={{
+          height: topBannerVisible ? 'auto' : 0,
+          opacity: topBannerVisible ? 1 : 0,
+        }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        className="overflow-hidden bg-brand-primary-deep text-xs text-white/90"
+      >
+        <div className="container-page flex flex-wrap items-center justify-between gap-2 py-2.5">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href={`tel:${settings.company.phone}`}
@@ -124,7 +154,7 @@ export const Header: React.FC = () => {
             <span>Nationwide Medical &amp; Scientific Distribution — Bangladesh (BDT ৳)</span>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Primary Top Navigation */}
       <div className="container-page flex items-center justify-between gap-4 py-3">
