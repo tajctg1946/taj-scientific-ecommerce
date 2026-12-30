@@ -1,104 +1,220 @@
-import React from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { INSTRUMENTS, type InstrumentDef } from '../hero/HeroMedicalCanvas';
+
+// Curated order so the most recognizable, detailed instruments appear first & evenly spaced
+const CURATED_IDS: string[] = [
+  'microscope',
+  'dna-helix',
+  'stethoscope',
+  'injection',
+  'beaker-test-tubes',
+  'human-brain',
+  'skeleton',
+  'telescope',
+  'chemical-formula',
+  'thermometer',
+  'sphygmomanometer',
+  'tablets',
+  'hospital-bed',
+  'earth',
+  'wheelchair',
+  'man-in-lab',
+  'reflex-hammer',
+  'crutch',
+  'kelly-clamps',
+  'allis-forceps',
+  'tuning-fork',
+  'mosquito-hemostats',
+  'kocher-clamps',
+  'babcock-forceps',
+  'crile-hemostats',
+  'bulldog-clamps',
+  'right-angle-clamps',
+  'towel-clips',
+  'debakey-forceps',
+  'adson-forceps',
+  'thumb-forceps',
+  'tongue-depressor',
+];
 
 const INSTRUMENT_BY_ID: Record<string, InstrumentDef> = Object.fromEntries(
   INSTRUMENTS.map((item) => [item.id, item])
 );
 
-interface Placement {
-  id: string;
-  size: number;
-  rotate: number;
+const CURATED_INSTRUMENTS: InstrumentDef[] = CURATED_IDS.map((id) => INSTRUMENT_BY_ID[id]).filter(
+  (item): item is InstrumentDef => Boolean(item)
+);
+
+const ANGLES = [-12, 14, -10, 12, -15, 9, -8, 15, -14, 10, -11, 13];
+
+function useElementSize(ref: React.RefObject<HTMLDivElement | null>) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const update = () => {
+      const nextW = Math.round(el.clientWidth);
+      const nextH = Math.round(el.clientHeight);
+      setSize((prev) => (prev.width === nextW && prev.height === nextH ? prev : { width: nextW, height: nextH }));
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    window.addEventListener('resize', update);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [ref]);
+
+  return size;
 }
-
-interface SearchPlacement extends Placement {
-  left: string;
-  top: string;
-  hideOnMobile?: boolean;
-}
-
-const SEARCH_BAR_OBJECTS: SearchPlacement[] = [
-  { id: 'microscope', left: '1.5%', top: '50%', size: 86, rotate: -10 },
-  { id: 'stethoscope', left: '9%', top: '52%', size: 84, rotate: 14, hideOnMobile: true },
-  { id: 'beaker-test-tubes', left: '17%', top: '48%', size: 82, rotate: -12, hideOnMobile: true },
-  { id: 'dna-helix', left: '25.5%', top: '50%', size: 84, rotate: 18 },
-  { id: 'injection', left: '34%', top: '52%', size: 82, rotate: -16, hideOnMobile: true },
-  { id: 'chemical-formula', left: '42.5%', top: '50%', size: 84, rotate: 10 },
-  { id: 'human-brain', left: '51%', top: '50%', size: 82, rotate: -8, hideOnMobile: true },
-  { id: 'thermometer', left: '59.5%', top: '50%', size: 82, rotate: 16, hideOnMobile: true },
-  { id: 'skeleton', left: '67.5%', top: '50%', size: 88, rotate: -10 },
-  { id: 'tablets', left: '75.5%', top: '50%', size: 78, rotate: 14, hideOnMobile: true },
-  { id: 'sphygmomanometer', left: '83.5%', top: '50%', size: 84, rotate: -14, hideOnMobile: true },
-  { id: 'telescope', left: '91.5%', top: '50%', size: 86, rotate: 12 },
-];
-
-interface SidePlacement extends Placement {
-  top: number;
-  offsetX: string;
-}
-
-const LEFT_MARGIN_OBJECTS: SidePlacement[] = [
-  { id: 'microscope', top: 36, size: 112, rotate: -10, offsetX: '50%' },
-  { id: 'stethoscope', top: 220, size: 110, rotate: 12, offsetX: '48%' },
-  { id: 'dna-helix', top: 410, size: 110, rotate: -14, offsetX: '52%' },
-  { id: 'beaker-test-tubes', top: 600, size: 108, rotate: 10, offsetX: '46%' },
-  { id: 'skeleton', top: 790, size: 124, rotate: -8, offsetX: '50%' },
-  { id: 'chemical-formula', top: 990, size: 110, rotate: 14, offsetX: '48%' },
-  { id: 'sphygmomanometer', top: 1185, size: 110, rotate: -12, offsetX: '52%' },
-  { id: 'hospital-bed', top: 1380, size: 114, rotate: 8, offsetX: '50%' },
-  { id: 'human-brain', top: 1575, size: 108, rotate: -10, offsetX: '48%' },
-  { id: 'injection', top: 1770, size: 110, rotate: 15, offsetX: '50%' },
-  { id: 'wheelchair', top: 1965, size: 110, rotate: -8, offsetX: '52%' },
-  { id: 'telescope', top: 2160, size: 114, rotate: 10, offsetX: '48%' },
-  { id: 'kelly-clamps', top: 2355, size: 108, rotate: -14, offsetX: '50%' },
-  { id: 'man-in-lab', top: 2550, size: 112, rotate: 8, offsetX: '48%' },
-];
-
-const RIGHT_MARGIN_OBJECTS: SidePlacement[] = [
-  { id: 'dna-helix', top: 44, size: 112, rotate: 12, offsetX: '50%' },
-  { id: 'injection', top: 235, size: 110, rotate: -14, offsetX: '52%' },
-  { id: 'human-brain', top: 425, size: 110, rotate: 10, offsetX: '48%' },
-  { id: 'telescope', top: 615, size: 114, rotate: -10, offsetX: '50%' },
-  { id: 'beaker-test-tubes', top: 805, size: 110, rotate: 14, offsetX: '48%' },
-  { id: 'thermometer', top: 1000, size: 108, rotate: -15, offsetX: '52%' },
-  { id: 'earth', top: 1190, size: 108, rotate: 10, offsetX: '50%' },
-  { id: 'skeleton', top: 1385, size: 124, rotate: 8, offsetX: '50%' },
-  { id: 'tablets', top: 1585, size: 104, rotate: -12, offsetX: '48%' },
-  { id: 'microscope', top: 1780, size: 112, rotate: 10, offsetX: '52%' },
-  { id: 'reflex-hammer', top: 1975, size: 108, rotate: -14, offsetX: '50%' },
-  { id: 'crutch', top: 2170, size: 112, rotate: 12, offsetX: '48%' },
-  { id: 'allis-forceps', top: 2365, size: 108, rotate: -12, offsetX: '50%' },
-  { id: 'hospital-bed', top: 2560, size: 114, rotate: 8, offsetX: '52%' },
-];
 
 /**
  * Static large warm-heritage-gold medical & scientific SVG objects placed behind the Header search bar.
+ * Dynamically adds more objects as the viewport widens or the user zooms out.
  */
 export const SearchBarMedicalBackdrop: React.FC = () => {
+  const stripRef = useRef<HTMLDivElement>(null);
+  const { width } = useElementSize(stripRef);
+
+  const items = useMemo(() => {
+    const effectiveWidth = width || 1440;
+    const cellWidth = effectiveWidth < 768 ? 115 : 138;
+    const count = Math.max(6, Math.ceil(effectiveWidth / cellWidth));
+    const step = effectiveWidth / count;
+
+    return Array.from({ length: count }, (_, idx) => {
+      const inst = CURATED_INSTRUMENTS[idx % CURATED_INSTRUMENTS.length];
+      const rotate = ANGLES[idx % ANGLES.length];
+      const size = inst.id === 'skeleton' ? 90 : 84;
+      const leftPx = Math.round((idx + 0.5) * step);
+      return { inst, rotate, size, leftPx, key: `sb-${idx}-${inst.id}` };
+    });
+  }, [width]);
+
   return (
     <div
+      ref={stripRef}
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
-      {SEARCH_BAR_OBJECTS.map((item, idx) => {
-        const inst = INSTRUMENT_BY_ID[item.id];
-        if (!inst) return null;
-        return (
-          <div
-            key={`${item.id}-${idx}`}
-            style={{
-              left: item.left,
-              top: item.top,
-              width: `${item.size}px`,
-              height: `${item.size}px`,
-              transform: `translate(-50%, -50%) rotate(${item.rotate}deg)`,
-            }}
-            className={`absolute opacity-[0.28] ${item.hideOnMobile ? 'hidden md:block' : ''}`}
-          >
-            {inst.render()}
-          </div>
-        );
-      })}
+      {items.map((item) => (
+        <div
+          key={item.key}
+          style={{
+            left: `${item.leftPx}px`,
+            top: '50%',
+            width: `${item.size}px`,
+            height: `${item.size}px`,
+            transform: `translate(-50%, -50%) rotate(${item.rotate}deg)`,
+          }}
+          className="absolute opacity-[0.28]"
+        >
+          {item.inst.render()}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+interface SideRailProps {
+  side: 'left' | 'right';
+  seedOffset: number;
+}
+
+const SideMarginRail: React.FC<SideRailProps> = ({ side, seedOffset }) => {
+  const railRef = useRef<HTMLDivElement>(null);
+  const { width, height } = useElementSize(railRef);
+
+  const placements = useMemo(() => {
+    if (width < 56 || height < 80) return [];
+
+    // Dynamically expand columns as the margin widens (e.g., ultrawide screens or browser zoom-out)
+    const targetColWidth = 158;
+    const cols = Math.max(1, Math.floor(width / targetColWidth));
+    const colWidth = width / cols;
+
+    const rowHeight = 182;
+    const rows = Math.max(1, Math.ceil((height + rowHeight) / rowHeight));
+
+    // Scale object size cleanly so it stays big & legible in narrow and wide gutters alike
+    const baseSize = Math.min(118, Math.max(84, Math.floor(colWidth * 0.72)));
+
+    const list: Array<{
+      key: string;
+      inst: InstrumentDef;
+      leftPx: number;
+      topPx: number;
+      size: number;
+      rotate: number;
+    }> = [];
+
+    let counter = 0;
+    for (let c = 0; c < cols; c += 1) {
+      // Stagger alternate columns vertically so objects create a balanced organic pattern
+      const staggerY = c % 2 === 1 ? Math.round(rowHeight * 0.48) : 0;
+      const centerX = (c + 0.5) * colWidth;
+
+      for (let r = 0; r < rows; r += 1) {
+        const topPx = 28 + r * rowHeight + staggerY;
+        if (topPx > height + 40) break;
+
+        // Deterministic spread so adjacent cells don't repeat the same icon
+        const instIdx = (seedOffset + r * 5 + c * 7 + counter) % CURATED_INSTRUMENTS.length;
+        const inst = CURATED_INSTRUMENTS[instIdx];
+        const size = inst.id === 'skeleton' ? Math.round(baseSize * 1.1) : baseSize;
+        const rotate = ANGLES[(seedOffset + r * 3 + c * 5) % ANGLES.length];
+
+        // Subtle horizontal offset within the column cell for organic rhythm
+        const jitterX = ((r + c) % 2 === 0 ? -1 : 1) * Math.min(8, Math.floor(colWidth * 0.05));
+
+        list.push({
+          key: `${side}-${c}-${r}-${inst.id}`,
+          inst,
+          leftPx: Math.round(centerX + jitterX),
+          topPx,
+          size,
+          rotate,
+        });
+        counter += 1;
+      }
+    }
+
+    return list;
+  }, [width, height, side, seedOffset]);
+
+  return (
+    <div
+      ref={railRef}
+      aria-hidden="true"
+      style={{
+        width: 'max(0px, calc((100% - 77rem) / 2))',
+      }}
+      className={`pointer-events-none absolute inset-y-0 ${
+        side === 'left' ? 'left-0' : 'right-0'
+      } z-[5] hidden overflow-hidden select-none xl:block`}
+    >
+      {placements.map((item) => (
+        <div
+          key={item.key}
+          style={{
+            top: `${item.topPx}px`,
+            left: `${item.leftPx}px`,
+            width: `${item.size}px`,
+            height: `${item.size}px`,
+            maxWidth: '92%',
+            transform: `translateX(-50%) rotate(${item.rotate}deg)`,
+          }}
+          className="absolute opacity-[0.30]"
+        >
+          {item.inst.render()}
+        </div>
+      ))}
     </div>
   );
 };
@@ -106,69 +222,13 @@ export const SearchBarMedicalBackdrop: React.FC = () => {
 /**
  * Static large warm-heritage-gold medical & scientific SVG objects placed strictly inside
  * the left and right outer page margins (outside container-page).
+ * Automatically adds columns and rows to cover the full side margins even when zooming out.
  */
 export const PageSideMedicalMargins: React.FC = () => {
-  const railStyle: React.CSSProperties = {
-    width: 'max(0px, calc((100% - 77rem) / 2))',
-  };
-
   return (
     <>
-      {/* Left Outer Margin Rail */}
-      <div
-        aria-hidden="true"
-        style={railStyle}
-        className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden overflow-hidden select-none xl:block"
-      >
-        {LEFT_MARGIN_OBJECTS.map((item, idx) => {
-          const inst = INSTRUMENT_BY_ID[item.id];
-          if (!inst) return null;
-          return (
-            <div
-              key={`left-${item.id}-${idx}`}
-              style={{
-                top: `${item.top}px`,
-                left: item.offsetX,
-                width: `${item.size}px`,
-                height: `${item.size}px`,
-                maxWidth: '92%',
-                transform: `translateX(-50%) rotate(${item.rotate}deg)`,
-              }}
-              className="absolute opacity-[0.30]"
-            >
-              {inst.render()}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Right Outer Margin Rail */}
-      <div
-        aria-hidden="true"
-        style={railStyle}
-        className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden overflow-hidden select-none xl:block"
-      >
-        {RIGHT_MARGIN_OBJECTS.map((item, idx) => {
-          const inst = INSTRUMENT_BY_ID[item.id];
-          if (!inst) return null;
-          return (
-            <div
-              key={`right-${item.id}-${idx}`}
-              style={{
-                top: `${item.top}px`,
-                left: item.offsetX,
-                width: `${item.size}px`,
-                height: `${item.size}px`,
-                maxWidth: '92%',
-                transform: `translateX(-50%) rotate(${item.rotate}deg)`,
-              }}
-              className="absolute opacity-[0.30]"
-            >
-              {inst.render()}
-            </div>
-          );
-        })}
-      </div>
+      <SideMarginRail side="left" seedOffset={0} />
+      <SideMarginRail side="right" seedOffset={11} />
     </>
   );
 };
