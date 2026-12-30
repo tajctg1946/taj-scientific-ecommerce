@@ -93,6 +93,15 @@ export async function getOrCreateSettings() {
       settings.company.businessHours = '8:00 AM – 10:00 PM';
       dirty = true;
     }
+    if (
+      !settings.hero?.subheadline ||
+      settings.hero.subheadline ===
+        'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China and distributes them to hospitals, laboratories, clinics, and buyers across Bangladesh.'
+    ) {
+      settings.hero.subheadline =
+        'Taj Scientific & Surgical is one of Bangladesh’s pioneering suppliers, importers, distributors, and retailers of medical equipment, surgical instruments, laboratory equipment, and chemicals. Since 1965, the company has proudly served a distinguished clientele for over six decades, building a strong reputation for reliability, quality, and professional excellence.';
+      dirty = true;
+    }
     if (dirty) {
       await settings.save();
     }

@@ -112,7 +112,7 @@ const websiteSettingsSchema = new mongoose.Schema(
         type: String,
         trim: true,
         default:
-          'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China and distributes them to hospitals, laboratories, clinics, and buyers across Bangladesh.',
+          'Taj Scientific & Surgical is one of Bangladesh’s pioneering suppliers, importers, distributors, and retailers of medical equipment, surgical instruments, laboratory equipment, and chemicals. Since 1965, the company has proudly served a distinguished clientele for over six decades, building a strong reputation for reliability, quality, and professional excellence.',
       },
       primaryCtaLabel: { type: String, trim: true, default: 'Shop Products' },
       secondaryCtaLabel: { type: String, trim: true, default: 'Contact Us' },
