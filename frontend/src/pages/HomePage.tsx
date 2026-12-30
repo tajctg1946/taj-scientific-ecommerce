@@ -169,8 +169,8 @@ export const HomePage: React.FC = () => {
               className="lg:col-span-7"
             >
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="inline-flex items-center gap-2 rounded-md border border-brand-primary/20 bg-brand-primary-tint px-3 py-1 text-xs font-semibold tracking-wide text-brand-primary">
-                  <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
+                <span className="inline-flex items-center gap-2 rounded-md border border-brand-primary/20 bg-brand-primary-tint px-3 py-1 font-signature text-[15px] font-bold leading-tight tracking-normal text-brand-primary">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
                   {settings.hero.badge}
                 </span>
 
