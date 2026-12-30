@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useInView } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
   PhoneCall,
@@ -23,6 +23,7 @@ import type { Product } from '../types';
 import { ProductCard } from '../components/catalog/ProductCard';
 import { CategoryCardSkeleton, ProductCardSkeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
+import { ScrollFadeHeading, chunkByWords } from '../components/ui/ScrollFadeHeading';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Globe2,
@@ -34,58 +35,6 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Microscope,
   Award,
   HeartHandshake,
-};
-
-function chunkByWords(sentence: string, size: number): string[] {
-  const words = sentence.trim().split(/\s+/).filter(Boolean);
-  const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += size) {
-    chunks.push(words.slice(i, i + size).join(' '));
-  }
-  return chunks;
-}
-
-interface ScrollFadeHeadingProps {
-  text: string;
-  atTop: boolean;
-  className?: string;
-  wordsPerChunk?: number;
-  staggerDelay?: number;
-  duration?: number;
-}
-
-const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({
-  text,
-  atTop,
-  className = '',
-  wordsPerChunk = 2,
-  staggerDelay = 0.2,
-  duration = 0.45,
-}) => {
-  const ref = useRef<HTMLHeadingElement | null>(null);
-  const isInView = useInView(ref, { amount: 0.35 });
-  const chunks = useMemo(() => chunkByWords(text, wordsPerChunk), [text, wordsPerChunk]);
-  const shouldShow = !atTop && isInView;
-
-  return (
-    <h2 ref={ref} className={className}>
-      {chunks.map((chunk, idx) => (
-        <motion.span
-          key={`${text}-${idx}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{
-            delay: shouldShow ? idx * staggerDelay : 0,
-            duration: shouldShow ? duration : 0.2,
-            ease: [0.22, 1, 0.36, 1],
-          }}
-          className="inline-block mr-[0.28em]"
-        >
-          {chunk}
-        </motion.span>
-      ))}
-    </h2>
-  );
 };
 
 export const HomePage: React.FC = () => {

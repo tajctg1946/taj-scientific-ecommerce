@@ -1,74 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useInView } from 'framer-motion';
 import { Globe2, Truck, CheckCircle2, Phone, Mail, MapPin, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
-
-function chunkByWords(sentence: string, size: number): string[] {
-  const words = sentence.trim().split(/\s+/).filter(Boolean);
-  const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += size) {
-    chunks.push(words.slice(i, i + size).join(' '));
-  }
-  return chunks;
-}
-
-interface AnimatedHeadingProps {
-  text: string;
-  as?: 'h1' | 'h2';
-  atTop: boolean;
-  requireScroll?: boolean;
-  wordsPerChunk?: number;
-  staggerDelay?: number;
-  duration?: number;
-  className?: string;
-}
-
-const AnimatedHeading: React.FC<AnimatedHeadingProps> = ({
-  text,
-  as = 'h2',
-  atTop,
-  requireScroll = true,
-  wordsPerChunk = 2,
-  staggerDelay = 0.22,
-  duration = 0.48,
-  className = '',
-}) => {
-  const ref = useRef<HTMLHeadingElement | null>(null);
-  const isInView = useInView(ref, { amount: 0.35 });
-  const chunks = useMemo(() => chunkByWords(text, wordsPerChunk), [text, wordsPerChunk]);
-  const shouldShow = requireScroll ? !atTop && isInView : isInView;
-
-  const content = chunks.map((chunk, idx) => (
-    <motion.span
-      key={`${text}-${idx}`}
-      initial={{ opacity: 0, y: 12 }}
-      animate={shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-      transition={{
-        delay: shouldShow ? idx * staggerDelay : 0,
-        duration: shouldShow ? duration : 0.2,
-        ease: [0.22, 1, 0.36, 1],
-      }}
-      className="inline-block mr-[0.28em]"
-    >
-      {chunk}
-    </motion.span>
-  ));
-
-  if (as === 'h1') {
-    return (
-      <h1 ref={ref} className={className}>
-        {content}
-      </h1>
-    );
-  }
-
-  return (
-    <h2 ref={ref} className={className}>
-      {content}
-    </h2>
-  );
-};
+import { ScrollFadeHeading } from '../components/ui/ScrollFadeHeading';
 
 export const AboutPage: React.FC = () => {
   const { settings } = useSite();
@@ -89,18 +23,8 @@ export const AboutPage: React.FC = () => {
       {/* Corporate Header */}
       <section className="border-b border-brand-slate-light bg-brand-primary-deep py-14 text-white">
         <div className="container-page max-w-4xl">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Company Profile</p>
-            <span className="font-signature text-2xl font-semibold text-brand-gold">Serving Since 1965</span>
-          </div>
-          <AnimatedHeading
-            as="h1"
-            text={company.name}
-            atTop={atTop}
-            requireScroll={false}
-            wordsPerChunk={2}
-            className="mt-2 font-heading text-3xl font-extrabold sm:text-4xl"
-          />
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Company Profile</p>
+          <h1 className="mt-2 font-heading text-3xl font-extrabold sm:text-4xl">{company.name}</h1>
           <p className="mt-3 text-base leading-relaxed text-white/85">{company.tagline}</p>
         </div>
       </section>
@@ -109,13 +33,11 @@ export const AboutPage: React.FC = () => {
         {/* Introduction & Business Background */}
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            <AnimatedHeading
+            <ScrollFadeHeading
               text="Who We Are"
-              atTop={atTop}
-              requireScroll={false}
               wordsPerChunk={1}
               staggerDelay={0.28}
-              duration={0.6}
+              duration={0.55}
               className="font-heading text-2xl font-bold text-brand-charcoal"
             />
             <p className="whitespace-pre-line text-base leading-relaxed text-brand-body">
@@ -163,7 +85,7 @@ export const AboutPage: React.FC = () => {
         {/* Operations — Importer, Retailer, Indenter & Supplier */}
         <section className="card-surface p-7 sm:p-8">
           <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Operations</p>
-          <AnimatedHeading
+          <ScrollFadeHeading
             text="Importer, Retailer, Indenter & Supplier"
             atTop={atTop}
             wordsPerChunk={2}
@@ -195,12 +117,12 @@ export const AboutPage: React.FC = () => {
         {company.values && company.values.length > 0 && (
           <section>
             <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Our Principles</p>
-            <AnimatedHeading
+            <ScrollFadeHeading
               text="Company Values"
               atTop={atTop}
               wordsPerChunk={1}
               staggerDelay={0.3}
-              duration={0.62}
+              duration={0.6}
               className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal"
             />
             <div className="mt-6 grid gap-5 md:grid-cols-3">
@@ -218,10 +140,12 @@ export const AboutPage: React.FC = () => {
         {/* Commitment & Contact */}
         <section className="grid gap-6 lg:grid-cols-12">
           <div className="card-surface p-7 lg:col-span-7">
-            <AnimatedHeading
+            <ScrollFadeHeading
               text="Commitment to Customers"
               atTop={atTop}
-              wordsPerChunk={2}
+              wordsPerChunk={1}
+              staggerDelay={0.3}
+              duration={0.6}
               className="font-heading text-xl font-bold text-brand-charcoal"
             />
             <p className="mt-3 text-sm leading-relaxed text-brand-body">{company.customerCommitment}</p>
@@ -236,14 +160,7 @@ export const AboutPage: React.FC = () => {
           </div>
 
           <div className="card-surface bg-brand-primary-deep p-7 text-white lg:col-span-5">
-            <AnimatedHeading
-              text="Direct Contact"
-              atTop={atTop}
-              wordsPerChunk={1}
-              staggerDelay={0.3}
-              duration={0.62}
-              className="font-heading text-lg font-bold text-white"
-            />
+            <h2 className="font-heading text-lg font-bold text-white">Direct Contact</h2>
             <ul className="mt-4 space-y-3 text-sm text-white/85">
               <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 text-brand-gold" />
