@@ -6,6 +6,8 @@ import {
   registerSchema,
   productSchema,
   createOrderSchema,
+  requestOtpSchema,
+  verifyOtpSchema,
 } from '../validators/schemas.js';
 import { calculateDeliveryCharge } from '../services/settingsService.js';
 import { sanitizeRequest } from '../middleware/sanitize.js';
@@ -158,6 +160,14 @@ test('Utilities: Order number format and slugify', () => {
   const orderNo = generateOrderNumber();
   assert.match(orderNo, /^TAJ-\d{8}-[A-F0-9]{6}$/);
   assert.equal(slugify('Surgical Forceps (18cm) — Stainless!'), 'surgical-forceps-18cm-stainless');
+});
+
+test('Validation: Email OTP request and 6-digit verification code schemas', () => {
+  assert.equal(requestOtpSchema.safeParse({ email: 'doctor@clinic.bd', purpose: 'login' }).success, true);
+  assert.equal(requestOtpSchema.safeParse({ email: 'invalid-email' }).success, false);
+  assert.equal(verifyOtpSchema.safeParse({ email: 'doctor@clinic.bd', otp: '482915' }).success, true);
+  assert.equal(verifyOtpSchema.safeParse({ email: 'doctor@clinic.bd', otp: '1234' }).success, false);
+  assert.equal(verifyOtpSchema.safeParse({ email: 'doctor@clinic.bd', otp: 'abcdef' }).success, false);
 });
 
 test('HTTP API: Health check, 404 handling, and authentication enforcement on protected routes', async () => {

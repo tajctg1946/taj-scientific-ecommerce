@@ -29,6 +29,12 @@ export const env = {
     phone: process.env.ADMIN_PHONE || '+8801737634507',
     password: process.env.ADMIN_PASSWORD || '',
   },
+  emailjs: {
+    serviceId: process.env.EMAILJS_SERVICE_ID || '',
+    otpTemplateId: process.env.EMAILJS_OTP_TEMPLATE_ID || '',
+    publicKey: process.env.EMAILJS_PUBLIC_KEY || '',
+    privateKey: process.env.EMAILJS_PRIVATE_KEY || '',
+  },
   bkash: {
     mode: process.env.BKASH_MODE || 'manual',
     baseUrl: process.env.BKASH_BASE_URL || '',

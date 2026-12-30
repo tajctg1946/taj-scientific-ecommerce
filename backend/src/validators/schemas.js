@@ -28,6 +28,19 @@ export const resetPasswordSchema = z.object({
   password: z.string().min(8, 'New password must be at least 8 characters long.').max(128),
 });
 
+export const requestOtpSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address.').toLowerCase(),
+  purpose: z.enum(['login', 'verify_email']).optional().default('login'),
+});
+
+export const verifyOtpSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address.').toLowerCase(),
+  otp: z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'Verification code must be a 6-digit number.'),
+});
+
 export const updateProfileSchema = z.object({
   name: z.string().trim().min(2).max(120),
   phone: z

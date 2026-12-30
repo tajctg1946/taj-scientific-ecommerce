@@ -21,6 +21,7 @@ export interface User {
   phone: string;
   role: 'customer' | 'admin';
   isActive: boolean;
+  isEmailVerified?: boolean;
   createdAt?: string;
   lastLoginAt?: string;
   orderCount?: number;

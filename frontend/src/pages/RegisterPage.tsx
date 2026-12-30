@@ -7,6 +7,7 @@ import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { OtpVerifyCard } from '../components/auth/OtpVerifyCard';
 import { extractErrorMessage } from '../utils/format';
 
 const bdPhoneRegex = /^(\+?8801|01)[3-9]\d{8}$/;
@@ -36,6 +37,7 @@ export const RegisterPage: React.FC = () => {
   const toast = useToast();
   const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
+  const [pendingOtp, setPendingOtp] = useState<{ email: string; message?: string } | null>(null);
 
   const {
     register,
@@ -48,12 +50,19 @@ export const RegisterPage: React.FC = () => {
   const onSubmit = async (values: RegisterFormValues) => {
     setServerError('');
     try {
-      await registerAccount({
+      const result = await registerAccount({
         name: values.name,
         email: values.email,
         phone: values.phone,
         password: values.password,
       });
+
+      if (result.requiresOtp && result.email) {
+        setPendingOtp({ email: result.email, message: result.message });
+        toast.info(result.message || 'Please enter the 6-digit code sent to your email.');
+        return;
+      }
+
       toast.success('Customer account created successfully.');
       navigate('/account', { replace: true });
     } catch (err) {
@@ -68,82 +77,101 @@ export const RegisterPage: React.FC = () => {
           <Link to="/" className="inline-block">
             <BrandLogo heightClass="h-10" />
           </Link>
-          <h1 className="mt-4 font-heading text-2xl font-bold text-brand-charcoal">Create Customer Account</h1>
+          <h1 className="mt-4 font-heading text-2xl font-bold text-brand-charcoal">
+            {pendingOtp ? 'Verify Your Email' : 'Create Customer Account'}
+          </h1>
           <p className="mt-1 text-sm text-brand-slate">
-            Register to place orders, save delivery addresses, and track order statuses.
+            {pendingOtp
+              ? 'Complete email OTP verification to activate your customer account.'
+              : 'Register to place orders, save delivery addresses, and track order statuses.'}
           </p>
         </div>
 
-        {serverError && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-md border border-red-200 bg-red-50 p-3.5 text-xs text-red-800">
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-            <span>{serverError}</span>
-          </div>
+        {pendingOtp ? (
+          <OtpVerifyCard
+            email={pendingOtp.email}
+            purpose="verify_email"
+            initialMessage={pendingOtp.message}
+            onVerified={(user) => {
+              toast.success(`Welcome, ${user.name}! Your account is verified.`);
+              navigate('/account', { replace: true });
+            }}
+            onBack={() => setPendingOtp(null)}
+          />
+        ) : (
+          <>
+            {serverError && (
+              <div className="mt-5 flex items-start gap-2.5 rounded-md border border-red-200 bg-red-50 p-3.5 text-xs text-red-800">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                <span>{serverError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
+              <div>
+                <label htmlFor="reg-name" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
+                  Full Name <span className="text-red-500">*</span>
+                </label>
+                <input id="reg-name" type="text" placeholder="Your full name" {...register('name')} className="input-field" />
+                {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="reg-email" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
+                  Email Address <span className="text-red-500">*</span>
+                </label>
+                <input id="reg-email" type="email" placeholder="you@example.com" {...register('email')} className="input-field" />
+                {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="reg-phone" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
+                  Bangladesh Phone Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="reg-phone"
+                  type="tel"
+                  placeholder="+88017XXXXXXXX or 017XXXXXXXX"
+                  {...register('phone')}
+                  className="input-field"
+                />
+                {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="reg-pass" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
+                  Password <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="reg-pass"
+                  type="password"
+                  placeholder="Minimum 8 characters"
+                  {...register('password')}
+                  className="input-field"
+                />
+                {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+              </div>
+
+              <div>
+                <label htmlFor="reg-confirm" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
+                  Confirm Password <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="reg-confirm"
+                  type="password"
+                  placeholder="Re-enter your password"
+                  {...register('confirmPassword')}
+                  className="input-field"
+                />
+                {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
+              </div>
+
+              <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-2.5">
+                {isSubmitting ? 'Creating Account...' : 'Create Account'}
+              </button>
+            </form>
+          </>
         )}
-
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
-          <div>
-            <label htmlFor="reg-name" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
-              Full Name <span className="text-red-500">*</span>
-            </label>
-            <input id="reg-name" type="text" placeholder="Your full name" {...register('name')} className="input-field" />
-            {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="reg-email" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
-              Email Address <span className="text-red-500">*</span>
-            </label>
-            <input id="reg-email" type="email" placeholder="you@example.com" {...register('email')} className="input-field" />
-            {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="reg-phone" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
-              Bangladesh Phone Number <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="reg-phone"
-              type="tel"
-              placeholder="+88017XXXXXXXX or 017XXXXXXXX"
-              {...register('phone')}
-              className="input-field"
-            />
-            {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="reg-pass" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
-              Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="reg-pass"
-              type="password"
-              placeholder="Minimum 8 characters"
-              {...register('password')}
-              className="input-field"
-            />
-            {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
-          </div>
-
-          <div>
-            <label htmlFor="reg-confirm" className="mb-1.5 block text-xs font-semibold text-brand-charcoal">
-              Confirm Password <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="reg-confirm"
-              type="password"
-              placeholder="Re-enter your password"
-              {...register('confirmPassword')}
-              className="input-field"
-            />
-            {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
-          </div>
-
-          <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-2.5">
-            {isSubmitting ? 'Creating Account...' : 'Create Account'}
-          </button>
-        </form>
 
         <p className="mt-6 text-center text-sm text-brand-slate">
           Already have an account?{' '}

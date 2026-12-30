@@ -8,6 +8,8 @@ import {
   loginSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  requestOtpSchema,
+  verifyOtpSchema,
 } from '../validators/schemas.js';
 
 const router = Router();
@@ -22,6 +24,8 @@ const authLimiter = rateLimit({
 
 router.post('/register', authLimiter, validate(registerSchema), authController.register);
 router.post('/login', authLimiter, validate(loginSchema), authController.login);
+router.post('/otp/request', authLimiter, validate(requestOtpSchema), authController.requestOtp);
+router.post('/otp/verify', authLimiter, validate(verifyOtpSchema), authController.verifyOtp);
 router.post('/logout', authController.logout);
 router.get('/me', requireAuth, authController.getMe);
 router.post('/forgot-password', authLimiter, validate(forgotPasswordSchema), authController.forgotPassword);

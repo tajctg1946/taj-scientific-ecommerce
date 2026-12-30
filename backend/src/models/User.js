@@ -39,6 +39,33 @@ const userSchema = new mongoose.Schema(
       default: true,
       index: true,
     },
+    isEmailVerified: {
+      type: Boolean,
+      default: false,
+    },
+    otpCodeHash: {
+      type: String,
+      select: false,
+    },
+    otpExpiresAt: {
+      type: Date,
+      select: false,
+    },
+    otpPurpose: {
+      type: String,
+      enum: ['', 'verify_email', 'login'],
+      default: '',
+      select: false,
+    },
+    otpAttempts: {
+      type: Number,
+      default: 0,
+      select: false,
+    },
+    otpLastSentAt: {
+      type: Date,
+      select: false,
+    },
     passwordResetTokenHash: {
       type: String,
       select: false,
@@ -58,6 +85,11 @@ const userSchema = new mongoose.Schema(
         delete ret.passwordHash;
         delete ret.passwordResetTokenHash;
         delete ret.passwordResetExpiresAt;
+        delete ret.otpCodeHash;
+        delete ret.otpExpiresAt;
+        delete ret.otpPurpose;
+        delete ret.otpAttempts;
+        delete ret.otpLastSentAt;
         delete ret.__v;
         return ret;
       },

@@ -89,6 +89,7 @@ Edit `backend/.env` and set your real credentials:
 - `CLIENT_URL` — `http://localhost:5173`
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`, `ADMIN_PHONE`
+- `EMAILJS_SERVICE_ID`, `EMAILJS_OTP_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` *(for server-side Email OTP verification on customer registration and OTP login; enable "Allow EmailJS API for non-browser applications" in EmailJS Account → Security)*
 
 Install dependencies (if not already installed):
 ```bash

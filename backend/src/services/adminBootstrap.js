@@ -11,9 +11,10 @@ export async function ensureInitialAdmin() {
   const existingAdmin = await User.findOne({ email: normalizedEmail });
 
   if (existingAdmin) {
-    if (existingAdmin.role !== 'admin') {
+    if (existingAdmin.role !== 'admin' || !existingAdmin.isEmailVerified) {
       existingAdmin.role = 'admin';
       existingAdmin.isActive = true;
+      existingAdmin.isEmailVerified = true;
       await existingAdmin.save();
       return { created: false, updated: true, email: normalizedEmail };
     }
@@ -28,6 +29,7 @@ export async function ensureInitialAdmin() {
     passwordHash,
     role: 'admin',
     isActive: true,
+    isEmailVerified: true,
   });
 
   console.log(`[AdminInit] Created initial administrator account: ${normalizedEmail}`);
