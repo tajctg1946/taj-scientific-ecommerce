@@ -157,9 +157,9 @@ export const Header: React.FC = () => {
       </motion.div>
 
       {/* Primary Top Navigation */}
-      <div className="container-page flex items-center justify-between gap-4 py-3">
+      <div className="container-page flex items-center justify-between gap-4 py-1.5 sm:py-2">
         <Link to="/" className="shrink-0 focus:outline-none" aria-label="Taj Scientific & Surgical Pvt. Ltd. Home">
-          <BrandLogo heightClass="h-9 sm:h-11 lg:h-12" />
+          <BrandLogo heightClass="h-14 sm:h-16 lg:h-[78px]" />
         </Link>
 
         {/* Desktop Links */}

@@ -79,7 +79,7 @@ export const RegisterPage: React.FC = () => {
       <div className="card-surface w-full max-w-md p-7 sm:p-8">
         <div className="text-center">
           <Link to="/" className="inline-block">
-            <BrandLogo heightClass="h-10" />
+            <BrandLogo heightClass="h-16 sm:h-[72px]" />
           </Link>
           <h1 className="mt-4 font-heading text-2xl font-bold text-brand-charcoal">
             {pendingOtp ? 'Verify Your Email' : 'Create Customer Account'}

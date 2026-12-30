@@ -22,8 +22,8 @@ export const Footer: React.FC = () => {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Company Column */}
           <div className="space-y-4">
-            <Link to="/" className="inline-block rounded-md bg-white px-3.5 py-2.5 shadow-sm">
-              <BrandLogo heightClass="h-9" />
+            <Link to="/" className="inline-block rounded-md bg-white px-3 py-1.5 shadow-sm">
+              <BrandLogo heightClass="h-14 sm:h-16" />
             </Link>
             <p className="text-sm leading-relaxed text-white/75">{footer.description || company.shortDescription}</p>
           </div>

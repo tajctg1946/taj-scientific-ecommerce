@@ -115,7 +115,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ adminMode = false }) => {
       <div className="card-surface w-full max-w-md p-7 sm:p-8">
         <div className="text-center">
           <Link to="/" className="inline-block">
-            <BrandLogo heightClass="h-10" />
+            <BrandLogo heightClass="h-16 sm:h-[72px]" />
           </Link>
           {adminMode ? (
             <div className="mt-4">

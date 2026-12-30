@@ -43,8 +43,8 @@ export const AdminLayout: React.FC = () => {
   const SidebarContent = (
     <div className="flex h-full flex-col bg-brand-primary-deep text-white">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-        <Link to="/admin" className="rounded bg-white px-2.5 py-1.5 shadow-sm">
-          <BrandLogo heightClass="h-7" />
+        <Link to="/admin" className="rounded bg-white px-2.5 py-1 shadow-sm">
+          <BrandLogo heightClass="h-11" />
         </Link>
         <button
           type="button"
