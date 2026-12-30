@@ -293,7 +293,13 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Prominent Search Bar Row */}
-      <div className="relative border-t border-brand-slate-light/70 bg-brand-surface/80 py-2.5">
+      <div
+        className={`relative border-t py-2.5 ${
+          isProductsPage
+            ? 'border-brand-gold/45 bg-transparent'
+            : 'border-brand-slate-light/70 bg-brand-surface/80'
+        }`}
+      >
         {isProductsPage && <SearchBarMedicalBackdrop />}
         <div className="container-page relative z-10" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">

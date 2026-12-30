@@ -101,6 +101,10 @@ export const SearchBarMedicalBackdrop: React.FC = () => {
     <div
       ref={stripRef}
       aria-hidden="true"
+      style={{
+        background:
+          'linear-gradient(135deg, #FFFDF5 0%, #FBF3DC 24%, #E8C984 50%, #FBF3DC 76%, #FFFDF5 100%)',
+      }}
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
     >
       {items.map((item) => (
