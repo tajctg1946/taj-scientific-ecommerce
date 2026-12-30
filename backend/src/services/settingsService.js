@@ -1,0 +1,109 @@
+import WebsiteSettings from '../models/WebsiteSettings.js';
+import FAQ from '../models/FAQ.js';
+
+const DEFAULT_FAQS = [
+  {
+    question: 'How do I purchase medical or scientific equipment from Taj Scientific & Surgical Pvt. Ltd.?',
+    answer:
+      'Browse our catalogue by category, brand, or search term, add your required items to the shopping cart, and proceed to checkout. You can browse freely without an account, and sign in or create a customer account when placing your order.',
+    category: 'Ordering',
+    displayOrder: 1,
+    isPublished: true,
+  },
+  {
+    question: 'How do I create a customer account?',
+    answer:
+      'Click Account / Register in the website header and provide your full name, email address, Bangladesh phone number, and password. Your account lets you save delivery addresses and track all orders and payment statuses.',
+    category: 'Account',
+    displayOrder: 2,
+    isPublished: true,
+  },
+  {
+    question: 'What payment methods are accepted?',
+    answer:
+      'We support Online Bank Transfer, bKash Payment, and Cash on Delivery (subject to active payment methods configured by our administration team). All prices and transactions are denominated in Bangladeshi Taka (BDT / ৳).',
+    category: 'Payments',
+    displayOrder: 3,
+    isPublished: true,
+  },
+  {
+    question: 'How does Online Bank Transfer verification work?',
+    answer:
+      'When you select Online Bank Transfer at checkout, our currently active bank account details are displayed. After completing the transfer, submit your transaction reference, payment date, amount, and receipt screenshot. Your order starts with status "Awaiting Verification" until our team manually verifies the transfer.',
+    category: 'Payments',
+    displayOrder: 4,
+    isPublished: true,
+  },
+  {
+    question: 'How do bKash payments work?',
+    answer:
+      'Select bKash at checkout to view our configured bKash payment number and instructions. After sending the payment, enter your sender number and bKash Transaction ID (TrxID). Your payment is marked "Awaiting Verification" until confirmed by our accounts team.',
+    category: 'Payments',
+    displayOrder: 5,
+    isPublished: true,
+  },
+  {
+    question: 'Is Cash on Delivery available across Bangladesh?',
+    answer:
+      'Cash on Delivery orders are recorded with payment status "Payment Pending" and settled in BDT upon delivery. Availability for specialized or high-value institutional orders may be confirmed directly by our team.',
+    category: 'Payments',
+    displayOrder: 6,
+    isPublished: true,
+  },
+  {
+    question: 'How is delivery arranged across Bangladesh?',
+    answer:
+      'Delivery charges depend on your selected delivery area and are shown clearly at checkout before you confirm your order. Dispatch timing and courier coordination vary by district and equipment handling requirements; please contact us at +8801737634507 for urgent institutional scheduling.',
+    category: 'Delivery',
+    displayOrder: 7,
+    isPublished: true,
+  },
+  {
+    question: 'How can I track my order and payment status?',
+    answer:
+      'Sign in to your Customer Dashboard and open the Orders section. Each order displays its unique order number, item details, payment verification status, current order stage, and courier tracking details once dispatched.',
+    category: 'Orders & Tracking',
+    displayOrder: 8,
+    isPublished: true,
+  },
+  {
+    question: 'What should I do if I need to cancel an order or discuss a return?',
+    answer:
+      'Please contact our support team as soon as possible by phone at +8801737634507 or email at tajctg1946@gmail.com with your order number. Cancellation and return eligibility are handled directly with our team depending on dispatch status and equipment condition.',
+    category: 'Cancellations & Support',
+    displayOrder: 9,
+    isPublished: true,
+  },
+];
+
+export async function getOrCreateSettings() {
+  let settings = await WebsiteSettings.findOne({ key: 'main' });
+  if (!settings) {
+    settings = await WebsiteSettings.create({ key: 'main' });
+  }
+  return settings;
+}
+
+export async function seedInitialFaqsIfEmpty() {
+  const count = await FAQ.countDocuments();
+  if (count === 0) {
+    await FAQ.insertMany(DEFAULT_FAQS);
+  }
+}
+
+export function calculateDeliveryCharge(settings, subtotal, deliveryAreaName) {
+  const ds = settings?.deliverySettings || {};
+  const threshold = Number(ds.freeDeliveryThreshold || 0);
+  if (threshold > 0 && subtotal >= threshold) {
+    return 0;
+  }
+  if (deliveryAreaName && Array.isArray(ds.deliveryAreas)) {
+    const matched = ds.deliveryAreas.find(
+      (a) => a.isActive && a.name.toLowerCase() === String(deliveryAreaName).toLowerCase()
+    );
+    if (matched) {
+      return Number(matched.charge || 0);
+    }
+  }
+  return Number(ds.defaultCharge || 0);
+}

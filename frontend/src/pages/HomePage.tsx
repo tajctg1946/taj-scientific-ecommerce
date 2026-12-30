@@ -1,0 +1,450 @@
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  ArrowRight,
+  PhoneCall,
+  Globe2,
+  Stethoscope,
+  Headset,
+  Building2,
+  Truck,
+  ShieldCheck,
+  Microscope,
+  Layers,
+  Tag,
+  Package,
+} from 'lucide-react';
+import api from '../services/api';
+import { useSite } from '../context/SiteContext';
+import type { Product } from '../types';
+import { ProductCard } from '../components/catalog/ProductCard';
+import { CategoryCardSkeleton, ProductCardSkeleton } from '../components/ui/Skeleton';
+import { EmptyState } from '../components/ui/EmptyState';
+
+const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  Globe2,
+  Stethoscope,
+  Headset,
+  Building2,
+  Truck,
+  ShieldCheck,
+  Microscope,
+};
+
+export const HomePage: React.FC = () => {
+  const { settings, categories, brands, loading: siteLoading } = useSite();
+  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
+  const [latestProducts, setLatestProducts] = useState<Product[]>([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    const loadProducts = async () => {
+      setProductsLoading(true);
+      try {
+        const [featuredRes, latestRes] = await Promise.all([
+          api.get('/products', { params: { featured: 'true', limit: 8 } }),
+          api.get('/products', { params: { sort: 'newest', limit: 8 } }),
+        ]);
+        if (!active) return;
+        setFeaturedProducts(featuredRes.data?.products || []);
+        setLatestProducts(latestRes.data?.products || []);
+      } catch {
+        if (!active) return;
+        setFeaturedProducts([]);
+        setLatestProducts([]);
+      } finally {
+        if (active) setProductsLoading(false);
+      }
+    };
+    loadProducts();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const displayedProducts = featuredProducts.length > 0 ? featuredProducts : latestProducts;
+
+  return (
+    <div>
+      {/* A. Corporate Hero Section */}
+      <section className="relative overflow-hidden border-b border-brand-slate-light bg-white">
+        <div
+          className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 bg-gradient-to-l from-brand-primary-tint/90 via-brand-primary-tint/40 to-transparent lg:block"
+          aria-hidden="true"
+        />
+        <div className="container-page relative py-12 sm:py-16 lg:py-20">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4 }}
+              className="lg:col-span-7"
+            >
+              <span className="inline-flex items-center gap-2 rounded-md border border-brand-primary/20 bg-brand-primary-tint px-3 py-1 text-xs font-semibold tracking-wide text-brand-primary">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand-gold" />
+                {settings.hero.badge}
+              </span>
+
+              <h1 className="mt-5 font-heading text-3xl font-extrabold leading-[1.15] text-brand-charcoal sm:text-4xl lg:text-[2.75rem]">
+                {settings.hero.headline}
+              </h1>
+
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-brand-body sm:text-lg">
+                {settings.hero.subheadline}
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link to="/products" className="btn-primary px-6 py-3 text-sm">
+                  {settings.hero.primaryCtaLabel || 'Shop Products'}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/contact" className="btn-secondary px-6 py-3 text-sm">
+                  <PhoneCall className="h-4 w-4 text-brand-primary" />
+                  {settings.hero.secondaryCtaLabel || 'Contact Us'}
+                </Link>
+              </div>
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-brand-slate-light/80 pt-6 text-xs text-brand-slate">
+                <div className="flex items-center gap-2">
+                  <Globe2 className="h-4 w-4 text-brand-primary" />
+                  <span>Direct Import from China</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Truck className="h-4 w-4 text-brand-primary" />
+                  <span>Nationwide Distribution in Bangladesh</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-brand-gold" />
+                  <span>BDT (৳) Transparent Pricing</span>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Hero Visual Showcase */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.08 }}
+              className="lg:col-span-5"
+            >
+              <div className="overflow-hidden rounded-lg border border-brand-slate-light bg-brand-primary-deep shadow-card">
+                {settings.hero.imageUrl ? (
+                  <img
+                    src={settings.hero.imageUrl}
+                    alt="Taj Scientific & Surgical medical and laboratory equipment"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                ) : (
+                  <div className="relative flex aspect-[4/3] flex-col justify-between bg-gradient-to-br from-brand-primary-deep via-brand-primary to-[#144B59] p-7 text-white">
+                    <div className="flex items-center justify-between">
+                      <span className="rounded border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-white/90">
+                        {settings.company.name}
+                      </span>
+                      <Microscope className="h-6 w-6 text-brand-gold" />
+                    </div>
+
+                    <div className="my-auto py-4">
+                      <p className="text-xs font-semibold uppercase tracking-widest text-brand-gold">
+                        Supply Scope
+                      </p>
+                      <h2 className="mt-2 font-heading text-xl font-bold leading-snug text-white sm:text-2xl">
+                        Clinical, Laboratory &amp; Surgical Instrumentation
+                      </h2>
+                      <div className="mt-4 grid grid-cols-2 gap-2.5 text-xs text-white/85">
+                        {[
+                          'Laboratory Equipment',
+                          'Surgical Instruments',
+                          'Diagnostic Devices',
+                          'Hospital Supplies',
+                        ].map((item) => (
+                          <div
+                            key={item}
+                            className="flex items-center gap-2 rounded border border-white/15 bg-white/10 px-3 py-2"
+                          >
+                            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand-gold" />
+                            <span className="truncate">{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-white/15 pt-3 text-xs text-white/75">
+                      <span>Direct Enquiries: {settings.company.phone}</span>
+                      <span className="font-semibold text-white">Bangladesh</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* B. Company Introduction */}
+      <section className="border-b border-brand-slate-light/70 bg-brand-surface py-14">
+        <div className="container-page">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Corporate Overview</p>
+              <h2 className="mt-2 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
+                {settings.company.name}
+              </h2>
+              <div className="mt-3 h-1 w-14 rounded bg-brand-primary" />
+            </div>
+            <div className="space-y-4 lg:col-span-7">
+              <p className="text-base leading-relaxed text-brand-body">{settings.company.shortDescription}</p>
+              <p className="text-sm leading-relaxed text-brand-slate">{settings.company.importAndDistribution}</p>
+              <div className="pt-1">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
+                >
+                  Learn more about our company
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* C. Featured Categories */}
+      <section className="py-14 lg:py-16">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Equipment Catalogue</p>
+              <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
+                Browse by Category
+              </h2>
+            </div>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
+            >
+              View full catalogue <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8">
+            {siteLoading ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <CategoryCardSkeleton key={idx} />
+                ))}
+              </div>
+            ) : categories.length === 0 ? (
+              <EmptyState
+                icon={<Layers className="h-6 w-6" />}
+                title="Categories Coming Soon"
+                description="Product categories configured in the administrator dashboard will appear here automatically."
+              />
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {categories.map((cat) => (
+                  <Link
+                    key={cat._id}
+                    to={`/products?category=${encodeURIComponent(cat.slug)}`}
+                    className="group card-surface flex flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-brand-primary/40 hover:shadow-card-hover"
+                  >
+                    <div className="relative h-36 w-full overflow-hidden border-b border-brand-slate-light/60 bg-brand-primary-tint/60">
+                      {cat.image?.url ? (
+                        <img
+                          src={cat.image.url}
+                          alt={cat.name}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-brand-primary/45">
+                          <Layers className="h-10 w-10 stroke-[1.5]" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col p-4">
+                      <h3 className="font-heading text-base font-bold text-brand-charcoal transition-colors group-hover:text-brand-primary">
+                        {cat.name}
+                      </h3>
+                      {cat.description && (
+                        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-brand-slate">
+                          {cat.description}
+                        </p>
+                      )}
+                      <div className="mt-auto flex items-center justify-between pt-3 text-xs font-medium text-brand-primary">
+                        <span>{cat.productCount ?? 0} product(s)</span>
+                        <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* D. Featured Products */}
+      <section className="border-y border-brand-slate-light/70 bg-white py-14 lg:py-16">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Medical &amp; Surgical Store</p>
+              <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
+                {featuredProducts.length > 0 ? 'Featured Equipment' : 'Latest Equipment'}
+              </h2>
+            </div>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
+            >
+              Shop all products <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8">
+            {productsLoading ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, idx) => (
+                  <ProductCardSkeleton key={idx} />
+                ))}
+              </div>
+            ) : displayedProducts.length === 0 ? (
+              <EmptyState
+                icon={<Package className="h-6 w-6" />}
+                title="No Published Products Yet"
+                description="Products added and published from the administrator dashboard will be listed here with live BDT pricing and stock availability."
+                action={
+                  <Link to="/contact" className="btn-primary">
+                    Contact Us for Product Enquiries
+                  </Link>
+                }
+              />
+            ) : (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {displayedProducts.map((product) => (
+                  <ProductCard key={product._id} product={product} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* E. Brands Section */}
+      <section className="py-14">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Manufacturers &amp; Lines</p>
+              <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
+                Medical Equipment Brands
+              </h2>
+            </div>
+            <Link
+              to="/products"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
+            >
+              Filter by brand <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-8">
+            {brands.length === 0 ? (
+              <EmptyState
+                icon={<Tag className="h-6 w-6" />}
+                title="Brands Managed via Admin Dashboard"
+                description="Equipment brands and manufacturer logos added by the administrator will appear here and link directly to their products."
+              />
+            ) : (
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                {brands.map((brand) => (
+                  <Link
+                    key={brand._id}
+                    to={`/products?brand=${encodeURIComponent(brand.slug)}`}
+                    className="group card-surface flex flex-col items-center justify-center p-5 text-center transition-all hover:border-brand-primary/40 hover:shadow-card-hover"
+                  >
+                    {brand.logo?.url ? (
+                      <img
+                        src={brand.logo.url}
+                        alt={brand.name}
+                        loading="lazy"
+                        className="h-12 w-full object-contain transition-transform group-hover:scale-105"
+                      />
+                    ) : (
+                      <span className="font-heading text-base font-bold text-brand-primary">{brand.name}</span>
+                    )}
+                    <span className="mt-2.5 text-xs font-semibold text-brand-charcoal group-hover:text-brand-primary">
+                      {brand.name}
+                    </span>
+                    <span className="mt-0.5 text-[11px] text-brand-slate">
+                      {brand.productCount ?? 0} item(s)
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* F. Why Choose Us */}
+      <section className="border-t border-brand-slate-light/70 bg-white py-14 lg:py-16">
+        <div className="container-page">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Our Business Strengths</p>
+            <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
+              Why Choose {settings.company.name}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-brand-slate">
+              Dedicated import sourcing and practical healthcare equipment supply supporting buyers throughout Bangladesh.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {settings.whyChooseUs.map((item, idx) => {
+              const Icon = ICON_MAP[item.icon || 'ShieldCheck'] || ShieldCheck;
+              return (
+                <div key={`${item.title}-${idx}`} className="card-surface p-6">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-md bg-brand-primary-tint text-brand-primary">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 font-heading text-base font-bold text-brand-charcoal">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-brand-slate">{item.description}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* G. Call-to-Action Section */}
+      <section className="bg-brand-primary py-14 text-white">
+        <div className="container-page flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Product &amp; Business Enquiries</p>
+            <h2 className="mt-2 font-heading text-2xl font-bold text-white sm:text-3xl">
+              {settings.ctaSection.headline}
+            </h2>
+            <p className="mt-2.5 text-sm leading-relaxed text-white/85 sm:text-base">
+              {settings.ctaSection.description}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link to="/contact" className="btn-gold px-6 py-3">
+              {settings.ctaSection.primaryButtonLabel || 'Contact Us'}
+            </Link>
+            <a
+              href={`tel:${settings.company.phone}`}
+              className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
+            >
+              <PhoneCall className="h-4 w-4" />
+              {settings.company.phone}
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+};

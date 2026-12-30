@@ -1,0 +1,250 @@
+import mongoose from 'mongoose';
+
+const whyChooseUsItemSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    description: { type: String, required: true, trim: true, maxlength: 450 },
+    icon: { type: String, trim: true, default: 'ShieldCheck', maxlength: 50 },
+  },
+  { _id: false }
+);
+
+const companyValueSchema = new mongoose.Schema(
+  {
+    title: { type: String, required: true, trim: true, maxlength: 120 },
+    description: { type: String, required: true, trim: true, maxlength: 450 },
+  },
+  { _id: false }
+);
+
+const deliveryAreaSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true, maxlength: 100 },
+    charge: { type: Number, required: true, min: 0 },
+    estimatedDays: { type: String, trim: true, default: '' },
+    isActive: { type: Boolean, default: true },
+  },
+  { _id: false }
+);
+
+const websiteSettingsSchema = new mongoose.Schema(
+  {
+    key: {
+      type: String,
+      required: true,
+      unique: true,
+      default: 'main',
+    },
+    company: {
+      name: { type: String, trim: true, default: 'Taj Scientific & Surgical Pvt. Ltd.' },
+      tagline: { type: String, trim: true, default: 'Medical & Scientific Equipment Importer & Distributor in Bangladesh' },
+      shortDescription: {
+        type: String,
+        trim: true,
+        default:
+          'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China and distributes them to healthcare institutions, laboratories, and businesses across Bangladesh.',
+      },
+      aboutIntroduction: {
+        type: String,
+        trim: true,
+        default:
+          'Taj Scientific & Surgical Pvt. Ltd. is dedicated to supplying dependable medical, surgical, and laboratory equipment throughout Bangladesh. By sourcing directly from manufacturing partners in China, we bridge global medical manufacturing with local clinical and scientific needs.',
+      },
+      businessBackground: {
+        type: String,
+        trim: true,
+        default:
+          'Our operations focus on direct import sourcing, careful product selection, and reliable nationwide distribution for hospitals, diagnostic centers, clinics, educational laboratories, and medical retailers across Bangladesh.',
+      },
+      importAndDistribution: {
+        type: String,
+        trim: true,
+        default:
+          'We coordinate direct importation of medical and scientific instruments from China and manage distribution across Chattogram, Dhaka, and all districts of Bangladesh—supporting single-unit clinical purchases as well as institutional procurement enquiries.',
+      },
+      productSpecializations: {
+        type: [String],
+        default: [
+          'Laboratory Equipment & Analytical Instruments',
+          'Surgical Instruments & Operating Theatre Supplies',
+          'Diagnostic & Patient Monitoring Equipment',
+          'Hospital Furniture & Ward Equipment',
+          'Medical Consumables & Clinical Disposables',
+          'Dental & Safety Equipment',
+        ],
+      },
+      values: {
+        type: [companyValueSchema],
+        default: [
+          {
+            title: 'Product Reliability',
+            description: 'Focused on sourcing practical, durable medical and scientific instruments suitable for everyday clinical and laboratory work.',
+          },
+          {
+            title: 'Transparent Business Practices',
+            description: 'Clear pricing in Bangladeshi Taka (BDT), honest product specifications, and verifiable order and payment workflows.',
+          },
+          {
+            title: 'Responsive Customer Support',
+            description: 'Direct assistance for product selection, technical specifications, institutional quotations, and delivery coordination.',
+          },
+        ],
+      },
+      customerCommitment: {
+        type: String,
+        trim: true,
+        default:
+          'We are committed to assisting healthcare providers, laboratory professionals, and institutional buyers with clear product information, dependable supply coordination, and accessible communication across Bangladesh.',
+      },
+      phone: { type: String, trim: true, default: '+8801737634507' },
+      email: { type: String, trim: true, default: 'tajctg1946@gmail.com' },
+      address: { type: String, trim: true, default: 'Chattogram, Bangladesh' },
+      businessHours: { type: String, trim: true, default: 'Saturday – Thursday: 9:30 AM – 6:30 PM (BST)' },
+    },
+    hero: {
+      badge: { type: String, trim: true, default: 'Direct Importer & Nationwide Distributor — Bangladesh' },
+      headline: {
+        type: String,
+        trim: true,
+        default: 'Reliable Medical & Scientific Equipment for a Better Healthcare Future.',
+      },
+      subheadline: {
+        type: String,
+        trim: true,
+        default:
+          'Taj Scientific & Surgical Pvt. Ltd. imports medical, surgical, and scientific instruments from China and distributes them to hospitals, laboratories, clinics, and buyers across Bangladesh.',
+      },
+      primaryCtaLabel: { type: String, trim: true, default: 'Shop Products' },
+      secondaryCtaLabel: { type: String, trim: true, default: 'Contact Us' },
+      imageUrl: { type: String, trim: true, default: '' },
+      imagePublicId: { type: String, trim: true, default: '' },
+    },
+    whyChooseUs: {
+      type: [whyChooseUsItemSchema],
+      default: [
+        {
+          title: 'Direct Import & Distribution',
+          description: 'Medical and scientific instruments imported directly from China and supplied across Bangladesh.',
+          icon: 'Globe2',
+        },
+        {
+          title: 'Comprehensive Equipment Range',
+          description: 'Broad catalogue spanning laboratory apparatus, surgical instruments, diagnostic devices, hospital gear, and consumables.',
+          icon: 'Stethoscope',
+        },
+        {
+          title: 'Dedicated Customer Assistance',
+          description: 'Direct phone and email support for product specifications, stock availability, and order coordination.',
+          icon: 'Headset',
+        },
+        {
+          title: 'Institutional & Business Enquiries',
+          description: 'Structured support for clinics, diagnostic centers, laboratories, and hospital procurement teams.',
+          icon: 'Building2',
+        },
+        {
+          title: 'Bangladesh-Wide Delivery',
+          description: 'Coordinated nationwide distribution serving Chattogram, Dhaka, and districts throughout Bangladesh.',
+          icon: 'Truck',
+        },
+      ],
+    },
+    ctaSection: {
+      headline: {
+        type: String,
+        trim: true,
+        default: 'Need Equipment Specifications or Institutional Quotations?',
+      },
+      description: {
+        type: String,
+        trim: true,
+        default:
+          'Connect with our team at Taj Scientific & Surgical Pvt. Ltd. for product availability, bulk procurement enquiries, or technical assistance.',
+      },
+      primaryButtonLabel: { type: String, trim: true, default: 'Send an Enquiry' },
+      secondaryButtonLabel: { type: String, trim: true, default: 'Browse Catalogue' },
+    },
+    socialLinks: {
+      facebook: { type: String, trim: true, default: '' },
+      instagram: { type: String, trim: true, default: '' },
+      linkedin: { type: String, trim: true, default: '' },
+      youtube: { type: String, trim: true, default: '' },
+      whatsapp: { type: String, trim: true, default: '' },
+    },
+    footer: {
+      description: {
+        type: String,
+        trim: true,
+        default:
+          'Importing medical, surgical, and scientific instruments from China and distributing dependable healthcare equipment throughout Bangladesh.',
+      },
+      copyrightText: {
+        type: String,
+        trim: true,
+        default: 'Taj Scientific & Surgical Pvt. Ltd. All rights reserved.',
+      },
+    },
+    paymentSettings: {
+      bankTransfer: {
+        enabled: { type: Boolean, default: true },
+        bankName: { type: String, trim: true, default: '' },
+        accountHolderName: { type: String, trim: true, default: 'Taj Scientific & Surgical Pvt. Ltd.' },
+        accountNumber: { type: String, trim: true, default: '' },
+        branch: { type: String, trim: true, default: '' },
+        routingNumber: { type: String, trim: true, default: '' },
+        instructions: {
+          type: String,
+          trim: true,
+          default:
+            'Transfer the exact order total in BDT to our corporate bank account and submit your transaction reference, payment date, amount, and receipt screenshot. Orders are verified manually by our accounts team.',
+        },
+      },
+      bkash: {
+        enabled: { type: Boolean, default: true },
+        mode: { type: String, enum: ['manual', 'gateway'], default: 'manual' },
+        merchantNumber: { type: String, trim: true, default: '' },
+        accountType: { type: String, enum: ['Merchant', 'Personal'], default: 'Merchant' },
+        instructions: {
+          type: String,
+          trim: true,
+          default:
+            'Complete your bKash payment to the number shown below, then enter your sender number and bKash Transaction ID (TrxID). Your payment will be verified by our team before order confirmation.',
+        },
+      },
+      cashOnDelivery: {
+        enabled: { type: Boolean, default: true },
+        instructions: {
+          type: String,
+          trim: true,
+          default:
+            'Pay in Bangladeshi Taka (BDT) upon receiving your order. Payment status remains Payment Pending until collected upon delivery.',
+        },
+      },
+    },
+    deliverySettings: {
+      defaultCharge: { type: Number, min: 0, default: 150 },
+      freeDeliveryThreshold: { type: Number, min: 0, default: 0 },
+      estimatedDeliveryText: {
+        type: String,
+        trim: true,
+        default: 'Delivery timelines depend on destination district and equipment handling requirements; our team confirms scheduling after order verification.',
+      },
+      deliveryAreas: {
+        type: [deliveryAreaSchema],
+        default: [
+          { name: 'Inside Chattogram City', charge: 100, estimatedDays: 'Standard city dispatch', isActive: true },
+          { name: 'Inside Dhaka Metro', charge: 150, estimatedDays: 'Inter-city courier dispatch', isActive: true },
+          { name: 'Outside Chattogram & Dhaka (All Bangladesh)', charge: 200, estimatedDays: 'Nationwide courier dispatch', isActive: true },
+        ],
+      },
+      notes: {
+        type: String,
+        trim: true,
+        default: 'Heavy or sensitive laboratory apparatus may require specialized transport coordination.',
+      },
+    },
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model('WebsiteSettings', websiteSettingsSchema);
