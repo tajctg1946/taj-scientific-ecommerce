@@ -19,7 +19,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
       'Surgical Instruments & Medical Equipment',
       'Diagnostic & Lab Reagents',
       'Laboratory and Industrial Chemicals',
-      'Medical Consumables & Clinical Disposables',
+      'Lab Glassware & Medical Consumables',
       'Dental & Safety Equipment',
     ],
     values: [

@@ -179,14 +179,15 @@ export async function getOrCreateSettings() {
     }
     if (
       Array.isArray(settings.company?.productSpecializations) &&
-      settings.company.productSpecializations.includes('Surgical Instruments & Operating Theatre Supplies')
+      (settings.company.productSpecializations.includes('Surgical Instruments & Operating Theatre Supplies') ||
+        settings.company.productSpecializations.includes('Medical Consumables & Clinical Disposables'))
     ) {
       settings.company.productSpecializations = [
         'Laboratory Equipment & Analytical Instruments',
         'Surgical Instruments & Medical Equipment',
         'Diagnostic & Lab Reagents',
         'Laboratory and Industrial Chemicals',
-        'Medical Consumables & Clinical Disposables',
+        'Lab Glassware & Medical Consumables',
         'Dental & Safety Equipment',
       ];
       dirty = true;
