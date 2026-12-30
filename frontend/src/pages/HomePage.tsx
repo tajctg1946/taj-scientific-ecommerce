@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useInView } from 'framer-motion';
 import {
   ArrowRight,
   PhoneCall,
@@ -32,14 +32,47 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Microscope,
 };
 
-function chunkByThreeWords(sentence: string): string[] {
+function chunkByWords(sentence: string, size: number): string[] {
   const words = sentence.trim().split(/\s+/).filter(Boolean);
   const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += 3) {
-    chunks.push(words.slice(i, i + 3).join(' '));
+  for (let i = 0; i < words.length; i += size) {
+    chunks.push(words.slice(i, i + size).join(' '));
   }
   return chunks;
 }
+
+interface ScrollFadeHeadingProps {
+  text: string;
+  atTop: boolean;
+  className?: string;
+}
+
+const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({ text, atTop, className = '' }) => {
+  const ref = useRef<HTMLHeadingElement | null>(null);
+  const isInView = useInView(ref, { amount: 0.35 });
+  const chunks = useMemo(() => chunkByWords(text, 4), [text]);
+  const shouldShow = !atTop && isInView;
+
+  return (
+    <h2 ref={ref} className={className}>
+      {chunks.map((chunk, idx) => (
+        <motion.span
+          key={`${text}-${idx}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{
+            delay: shouldShow ? idx * 0.28 : 0,
+            duration: shouldShow ? 0.5 : 0.22,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="inline-block mr-[0.28em]"
+        >
+          {chunk}
+        </motion.span>
+      ))}
+    </h2>
+  );
+};
 
 export const HomePage: React.FC = () => {
   const { settings, categories, brands, loading: siteLoading } = useSite();
@@ -47,6 +80,16 @@ export const HomePage: React.FC = () => {
   const [latestProducts, setLatestProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [headlineIndex, setHeadlineIndex] = useState(0);
+  const [atTop, setAtTop] = useState(true);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setAtTop((window.scrollY || 0) <= 12);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const heroHeadlines = useMemo(() => {
     const primary =
@@ -67,7 +110,7 @@ export const HomePage: React.FC = () => {
   }, [heroHeadlines.length]);
 
   const activeHeadlineChunks = useMemo(
-    () => chunkByThreeWords(heroHeadlines[headlineIndex] || heroHeadlines[0]),
+    () => chunkByWords(heroHeadlines[headlineIndex] || heroHeadlines[0], 3),
     [heroHeadlines, headlineIndex]
   );
 
@@ -259,10 +302,18 @@ export const HomePage: React.FC = () => {
           <div className="grid items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Corporate Overview</p>
-              <h2 className="mt-2 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
-                {settings.company.name}
-              </h2>
-              <div className="mt-3 h-1 w-14 rounded bg-brand-primary" />
+              <ScrollFadeHeading
+                text={settings.company.name}
+                atTop={atTop}
+                className="mt-2 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
+              />
+              <motion.div
+                initial={{ scaleX: 0, opacity: 0 }}
+                animate={!atTop ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+                transition={{ duration: 0.45, delay: !atTop ? 0.25 : 0 }}
+                style={{ originX: 0 }}
+                className="mt-3 h-1 w-14 rounded bg-brand-primary"
+              />
             </div>
             <div className="space-y-4 lg:col-span-7">
               <p className="text-base leading-relaxed text-brand-body">{settings.company.shortDescription}</p>
@@ -287,9 +338,11 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Equipment Catalogue</p>
-              <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
-                Browse by Category
-              </h2>
+              <ScrollFadeHeading
+                text="Browse by Category"
+                atTop={atTop}
+                className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
+              />
             </div>
             <Link
               to="/products"
@@ -362,9 +415,11 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Medical &amp; Surgical Store</p>
-              <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
-                {featuredProducts.length > 0 ? 'Featured Equipment' : 'Latest Equipment'}
-              </h2>
+              <ScrollFadeHeading
+                text={featuredProducts.length > 0 ? 'Featured Equipment' : 'Latest Equipment'}
+                atTop={atTop}
+                className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
+              />
             </div>
             <Link
               to="/products"
@@ -409,9 +464,11 @@ export const HomePage: React.FC = () => {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Manufacturers &amp; Lines</p>
-              <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
-                Medical Equipment Brands
-              </h2>
+              <ScrollFadeHeading
+                text="Medical Equipment Brands"
+                atTop={atTop}
+                className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
+              />
             </div>
             <Link
               to="/products"
@@ -465,9 +522,11 @@ export const HomePage: React.FC = () => {
         <div className="container-page">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Our Business Strengths</p>
-            <h2 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
-              Why Choose {settings.company.name}
-            </h2>
+            <ScrollFadeHeading
+              text={`Why Choose ${settings.company.name}`}
+              atTop={atTop}
+              className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
+            />
             <p className="mt-2 text-sm leading-relaxed text-brand-slate">
               Dedicated import sourcing and practical healthcare equipment supply supporting buyers throughout Bangladesh.
             </p>
