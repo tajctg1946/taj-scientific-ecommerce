@@ -56,6 +56,7 @@ router.post('/orders/:id/cancel', adminController.adminCancelOrder);
 router.get('/customers', adminController.adminListCustomers);
 router.get('/customers/:id', adminController.adminGetCustomer);
 router.patch('/customers/:id/status', adminController.adminToggleCustomerStatus);
+router.delete('/customers/:id', adminController.adminDeleteCustomer);
 
 // Settings (CMS, Payments, Delivery)
 router.get('/settings', adminController.adminGetSettings);

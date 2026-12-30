@@ -24,7 +24,7 @@ const ADMIN_NAV = [
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Layers },
   { to: '/admin/brands', label: 'Brands', icon: Tag },
-  { to: '/admin/customers', label: 'Customers', icon: Users },
+  { to: '/admin/customers', label: 'Users & Customers', icon: Users },
   { to: '/admin/settings', label: 'Settings & CMS', icon: Settings },
   { to: '/admin/faqs', label: 'FAQs', icon: HelpCircle },
   { to: '/admin/logs', label: 'Activity Logs', icon: ClipboardList },

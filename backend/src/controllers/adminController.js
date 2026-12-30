@@ -4,6 +4,8 @@ import Product from '../models/Product.js';
 import Order from '../models/Order.js';
 import Payment from '../models/Payment.js';
 import User from '../models/User.js';
+import Address from '../models/Address.js';
+import Cart from '../models/Cart.js';
 import FAQ from '../models/FAQ.js';
 import AdminActivityLog from '../models/AdminActivityLog.js';
 import { AppError } from '../utils/AppError.js';
@@ -662,6 +664,7 @@ export const adminListCustomers = asyncHandler(async (req, res) => {
       phone: c.phone,
       role: c.role,
       isActive: c.isActive,
+      isEmailVerified: Boolean(c.isEmailVerified),
       createdAt: c.createdAt,
       lastLoginAt: c.lastLoginAt,
       orderCount: stats.orderCount,
@@ -680,12 +683,12 @@ export const adminGetCustomer = asyncHandler(async (req, res) => {
   const customer = await User.findOne({ _id: req.params.id, role: 'customer' });
   if (!customer) throw new AppError('Customer not found.', 404);
 
-  const orders = await Order.find({ user: customer._id })
-    .populate('payment')
-    .sort({ createdAt: -1 })
-    .limit(50);
+  const [orders, addresses] = await Promise.all([
+    Order.find({ user: customer._id }).populate('payment').sort({ createdAt: -1 }).limit(50),
+    Address.find({ user: customer._id }).sort({ isDefault: -1, createdAt: -1 }),
+  ]);
 
-  res.json({ success: true, customer: customer.toJSON(), orders });
+  res.json({ success: true, customer: customer.toJSON(), orders, addresses });
 });
 
 export const adminToggleCustomerStatus = asyncHandler(async (req, res) => {
@@ -706,6 +709,33 @@ export const adminToggleCustomerStatus = asyncHandler(async (req, res) => {
     success: true,
     message: `Customer account ${customer.isActive ? 'activated' : 'deactivated'}.`,
     customer: customer.toJSON(),
+  });
+});
+
+export const adminDeleteCustomer = asyncHandler(async (req, res) => {
+  const customer = await User.findById(req.params.id);
+  if (!customer) throw new AppError('User not found.', 404);
+
+  if (customer.role === 'admin' || String(customer._id) === String(req.user._id)) {
+    throw new AppError('Administrator accounts cannot be deleted from this panel.', 403);
+  }
+
+  await Promise.all([
+    Cart.deleteMany({ user: customer._id }),
+    Address.deleteMany({ user: customer._id }),
+    User.deleteOne({ _id: customer._id }),
+  ]);
+
+  await logAdminActivity(req, {
+    action: 'DELETE_CUSTOMER',
+    entityType: 'User',
+    entityId: customer._id,
+    summary: `Deleted user account ${customer.name} (${customer.email})`,
+  });
+
+  res.json({
+    success: true,
+    message: `User "${customer.name}" (${customer.email}) has been deleted permanently.`,
   });
 });
 
