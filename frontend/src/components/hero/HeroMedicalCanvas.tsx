@@ -406,20 +406,73 @@ const INSTRUMENTS: InstrumentDef[] = [
   {
     id: 'skeleton',
     label: 'Anatomical Skeleton',
-    size: 56,
+    size: 66,
     render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        {/* Skull */}
-        <path d="M24 14C24 9.5 27.5 6.5 32 6.5C36.5 6.5 40 9.5 40 14C40 17 38.2 19 36.5 20V23H27.5V20C25.8 19 24 17 24 14Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="29" cy="14" r="1.6" fill={STROKE} />
-        <circle cx="35" cy="14" r="1.6" fill={STROKE} />
-        {/* Spine */}
-        <path d="M32 23V54" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
-        {/* Clavicles & ribcage */}
-        <path d="M20 27H44" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M22 32C25 30.5 39 30.5 42 32M21 37C25 35.5 39 35.5 43 37M23 42C26 40.5 38 40.5 41 42" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
-        {/* Pelvis */}
-        <path d="M22 50C24 47 28 47 32 50C36 47 40 47 42 50C40 55 36 56 32 54C28 56 24 55 22 50Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.6" />
+      <svg viewBox="0 0 64 96" fill="none" className="h-full w-full">
+        {/* Cranium & Jaw */}
+        <path
+          d="M25.5 11.5C25.5 7.2 28.4 4.5 32 4.5C35.6 4.5 38.5 7.2 38.5 11.5C38.5 14 37.2 15.8 35.8 16.7L35.2 20.5H28.8L28.2 16.7C26.8 15.8 25.5 14 25.5 11.5Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+        <circle cx="29.6" cy="12" r="1.45" fill={STROKE} />
+        <circle cx="34.4" cy="12" r="1.45" fill={STROKE} />
+        <path d="M32 14.3L31.2 16H32.8L32 14.3Z" fill={STROKE} />
+        <path d="M29.4 18.4H34.6" stroke={STROKE} strokeWidth="1.1" strokeLinecap="round" />
+
+        {/* Neck & Vertebral Column + Sternum */}
+        <path d="M32 20.5V48.5" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M32 25.5V37.5" stroke={STROKE} strokeWidth="2.4" strokeLinecap="round" />
+
+        {/* Clavicles & Shoulder Joints */}
+        <path d="M21 25.5C24.5 23.8 28.5 23.8 32 25C35.5 23.8 39.5 23.8 43 25.5" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="20.5" cy="26.2" r="1.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.3" />
+        <circle cx="43.5" cy="26.2" r="1.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.3" />
+
+        {/* Ribcage (5 pairs of curved anatomical ribs) */}
+        <path d="M24.2 28.2C26.5 27 37.5 27 39.8 28.2C39.8 30.8 37.2 31.6 32 31.6C26.8 31.6 24.2 30.8 24.2 28.2Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.35" />
+        <path d="M23.5 31.4C26 30.4 38 30.4 40.5 31.4" stroke={STROKE} strokeWidth="1.35" strokeLinecap="round" />
+        <path d="M24 34.4C26.5 33.4 37.5 33.4 40 34.4" stroke={STROKE} strokeWidth="1.35" strokeLinecap="round" />
+        <path d="M25 37.4C27.5 36.5 36.5 36.5 39 37.4" stroke={STROKE} strokeWidth="1.35" strokeLinecap="round" />
+        <path d="M26.5 40.2C28.5 39.6 30 39.6 31.5 39.8M37.5 40.2C35.5 39.6 34 39.6 32.5 39.8" stroke={STROKE_LIGHT} strokeWidth="1.25" strokeLinecap="round" />
+
+        {/* Lumbar Vertebrae */}
+        <path d="M30.5 42.5H33.5M30.5 45.2H33.5" stroke={STROKE_LIGHT} strokeWidth="1.2" strokeLinecap="round" />
+
+        {/* Left & Right Arms (Humerus -> Elbow -> Radius/Ulna -> Hands) */}
+        <path d="M20 27.8L17.2 40.5L15 52.5" stroke={STROKE} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M18.6 41.2L16.5 52.5" stroke={STROKE_LIGHT} strokeWidth="1.05" strokeLinecap="round" />
+        <circle cx="17.2" cy="40.5" r="1.4" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+        <path d="M14.2 53L12.5 57.5M15.4 53L15.2 58.2M16.6 53L17.6 57.2" stroke={STROKE} strokeWidth="1.1" strokeLinecap="round" />
+
+        <path d="M44 27.8L46.8 40.5L49 52.5" stroke={STROKE} strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M45.4 41.2L47.5 52.5" stroke={STROKE_LIGHT} strokeWidth="1.05" strokeLinecap="round" />
+        <circle cx="46.8" cy="40.5" r="1.4" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+        <path d="M49.8 53L51.5 57.5M48.6 53L48.8 58.2M47.4 53L46.4 57.2" stroke={STROKE} strokeWidth="1.1" strokeLinecap="round" />
+
+        {/* Anatomical Pelvis (Ilium wings + Sacrum + Acetabulum) */}
+        <path
+          d="M23 48.2C24.5 46.2 28.2 46.5 32 48.5C35.8 46.5 39.5 46.2 41 48.2C41.8 51.2 40 54.4 37.2 55C35.2 55.4 33.4 54 32 52.8C30.6 54 28.8 55.4 26.8 55C24 54.4 22.2 51.2 23 48.2Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.6"
+          strokeLinejoin="round"
+        />
+
+        {/* Left & Right Legs (Femur -> Knee -> Tibia/Fibula -> Feet) */}
+        <circle cx="26.5" cy="54.2" r="1.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+        <path d="M26.5 55.6L28 71.5L27.5 87.5" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M26.2 72.5L25.8 87.2" stroke={STROKE_LIGHT} strokeWidth="1.05" strokeLinecap="round" />
+        <circle cx="27.8" cy="71.5" r="1.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+        <path d="M27.5 87.8L22.5 90.5H28.5" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+
+        <circle cx="37.5" cy="54.2" r="1.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+        <path d="M37.5 55.6L36 71.5L36.5 87.5" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M37.8 72.5L38.2 87.2" stroke={STROKE_LIGHT} strokeWidth="1.05" strokeLinecap="round" />
+        <circle cx="36.2" cy="71.5" r="1.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+        <path d="M36.5 87.8L41.5 90.5H35.5" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
