@@ -46,7 +46,11 @@ export const Header: React.FC = () => {
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [topBannerVisible, setTopBannerVisible] = useState(true);
+  const [bannerHeight, setBannerHeight] = useState(36);
+  const topBannerRef = useRef<HTMLDivElement | null>(null);
   const lastScrollYRef = useRef(0);
+  const scrollAnchorYRef = useRef(0);
+  const lastDirectionRef = useRef<'up' | 'down' | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [suggestions, setSuggestions] = useState<AutocompleteResult | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -54,19 +58,49 @@ export const Header: React.FC = () => {
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentY = window.scrollY || 0;
-      const delta = currentY - lastScrollYRef.current;
+    const measure = () => {
+      if (topBannerRef.current) {
+        setBannerHeight(topBannerRef.current.offsetHeight || 36);
+      }
+    };
+    measure();
+    window.addEventListener('resize', measure, { passive: true });
+    return () => window.removeEventListener('resize', measure);
+  }, []);
 
-      if (currentY <= 16) {
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY || 0;
+    scrollAnchorYRef.current = lastScrollYRef.current;
+
+    const handleScroll = () => {
+      const currentY = Math.max(0, window.scrollY || 0);
+      const stepDelta = currentY - lastScrollYRef.current;
+      lastScrollYRef.current = currentY;
+
+      if (currentY <= 12) {
         setTopBannerVisible(true);
-      } else if (delta > 8 && currentY > 40) {
-        setTopBannerVisible(false);
-      } else if (delta < -8) {
-        setTopBannerVisible(true);
+        scrollAnchorYRef.current = currentY;
+        lastDirectionRef.current = 'up';
+        return;
       }
 
-      lastScrollYRef.current = currentY;
+      if (stepDelta === 0) return;
+
+      const direction: 'up' | 'down' = stepDelta > 0 ? 'down' : 'up';
+      if (direction !== lastDirectionRef.current) {
+        lastDirectionRef.current = direction;
+        scrollAnchorYRef.current = currentY;
+        return;
+      }
+
+      const distanceSinceTurn = Math.abs(currentY - scrollAnchorYRef.current);
+      if (direction === 'down' && currentY > 72 && distanceSinceTurn >= 28) {
+        setTopBannerVisible(false);
+        scrollAnchorYRef.current = currentY;
+      } else if (direction === 'up' && distanceSinceTurn >= 28) {
+        setTopBannerVisible(true);
+        scrollAnchorYRef.current = currentY;
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -122,16 +156,16 @@ export const Header: React.FC = () => {
     (suggestions.products.length > 0 || suggestions.categories.length > 0 || suggestions.brands.length > 0);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-brand-slate-light bg-white shadow-header">
-      {/* Top Corporate Info Strip — rolls up on scroll down, rolls down on scroll up */}
-      <motion.div
-        initial={false}
-        animate={{
-          height: topBannerVisible ? 'auto' : 0,
-          opacity: topBannerVisible ? 1 : 0,
-        }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        className="overflow-hidden bg-brand-primary-deep text-xs text-white/90"
+    <header
+      style={{
+        transform: topBannerVisible ? 'translateY(0px)' : `translateY(-${bannerHeight}px)`,
+      }}
+      className="sticky top-0 z-40 border-b border-brand-slate-light bg-white shadow-header transition-transform duration-300 ease-out will-change-transform"
+    >
+      {/* Top Corporate Info Strip — slides smoothly out via GPU transform without shifting page height */}
+      <div
+        ref={topBannerRef}
+        className="bg-brand-primary-deep text-xs text-white/90"
       >
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-2.5">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -154,7 +188,7 @@ export const Header: React.FC = () => {
             <span>Nationwide Medical &amp; Scientific Distribution — Bangladesh (BDT ৳)</span>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Primary Top Navigation */}
       <div className="container-page flex items-center justify-between gap-4 py-1.5 sm:py-2">
