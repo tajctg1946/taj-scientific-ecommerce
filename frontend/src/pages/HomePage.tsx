@@ -45,12 +45,22 @@ interface ScrollFadeHeadingProps {
   text: string;
   atTop: boolean;
   className?: string;
+  wordsPerChunk?: number;
+  staggerDelay?: number;
+  duration?: number;
 }
 
-const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({ text, atTop, className = '' }) => {
+const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({
+  text,
+  atTop,
+  className = '',
+  wordsPerChunk = 2,
+  staggerDelay = 0.2,
+  duration = 0.45,
+}) => {
   const ref = useRef<HTMLHeadingElement | null>(null);
   const isInView = useInView(ref, { amount: 0.35 });
-  const chunks = useMemo(() => chunkByWords(text, 2), [text]);
+  const chunks = useMemo(() => chunkByWords(text, wordsPerChunk), [text, wordsPerChunk]);
   const shouldShow = !atTop && isInView;
 
   return (
@@ -61,8 +71,8 @@ const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({ text, atTop, clas
           initial={{ opacity: 0, y: 12 }}
           animate={shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{
-            delay: shouldShow ? idx * 0.2 : 0,
-            duration: shouldShow ? 0.45 : 0.2,
+            delay: shouldShow ? idx * staggerDelay : 0,
+            duration: shouldShow ? duration : 0.2,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="inline-block mr-[0.28em]"
@@ -341,6 +351,9 @@ export const HomePage: React.FC = () => {
               <ScrollFadeHeading
                 text="Browse by Category"
                 atTop={atTop}
+                wordsPerChunk={1}
+                staggerDelay={0.32}
+                duration={0.65}
                 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
               />
             </div>
@@ -418,6 +431,9 @@ export const HomePage: React.FC = () => {
               <ScrollFadeHeading
                 text={featuredProducts.length > 0 ? 'Featured Equipment' : 'Latest Equipment'}
                 atTop={atTop}
+                wordsPerChunk={1}
+                staggerDelay={0.32}
+                duration={0.65}
                 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
               />
             </div>
