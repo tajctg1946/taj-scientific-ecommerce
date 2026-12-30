@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import mongoose from 'mongoose';
 import { env } from './config/env.js';
+import { getMissingEmailJsOtpVars } from './services/emailjsService.js';
 import { sanitizeRequest } from './middleware/sanitize.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 import authRoutes from './routes/authRoutes.js';
@@ -63,11 +64,14 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
     const dbState = dbStates[mongoose.connection.readyState] || 'unknown';
+    const missingOtpVars = getMissingEmailJsOtpVars();
     res.json({
       success: true,
       service: 'Taj Scientific & Surgical Pvt. Ltd. API',
       status: dbState === 'connected' ? 'healthy' : 'degraded',
       database: dbState,
+      emailOtpConfigured: missingOtpVars.length === 0,
+      ...(missingOtpVars.length > 0 ? { missingEmailOtpEnvVars: missingOtpVars } : {}),
       uptimeSeconds: Math.round(process.uptime()),
       timestamp: new Date().toISOString(),
     });

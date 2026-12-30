@@ -45,7 +45,7 @@ export function errorHandler(err, _req, res, _next) {
 
   res.status(statusCode).json({
     success: false,
-    message: statusCode >= 500 && env.isProduction ? 'Internal server error.' : message,
+    message: statusCode >= 500 && env.isProduction && !err.isOperational ? 'Internal server error.' : message,
     ...(details ? { details } : {}),
   });
 }

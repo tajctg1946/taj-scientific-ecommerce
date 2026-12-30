@@ -1,10 +1,19 @@
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
-export function isEmailJsOtpConfigured() {
+export function getMissingEmailJsOtpVars() {
   const { serviceId, otpTemplateId, publicKey, privateKey } = env.emailjs;
   const valid = (v) => Boolean(v && !v.startsWith('your_'));
-  return valid(serviceId) && valid(otpTemplateId) && valid(publicKey) && valid(privateKey);
+  const missing = [];
+  if (!valid(serviceId)) missing.push('EMAILJS_SERVICE_ID');
+  if (!valid(otpTemplateId)) missing.push('EMAILJS_OTP_TEMPLATE_ID');
+  if (!valid(publicKey)) missing.push('EMAILJS_PUBLIC_KEY');
+  if (!valid(privateKey)) missing.push('EMAILJS_PRIVATE_KEY');
+  return missing;
+}
+
+export function isEmailJsOtpConfigured() {
+  return getMissingEmailJsOtpVars().length === 0;
 }
 
 export async function sendOtpEmail({ toEmail, toName, otpCode, expiryMinutes = 10 }) {

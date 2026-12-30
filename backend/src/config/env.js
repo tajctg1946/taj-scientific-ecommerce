@@ -30,10 +30,16 @@ export const env = {
     password: process.env.ADMIN_PASSWORD || '',
   },
   emailjs: {
-    serviceId: process.env.EMAILJS_SERVICE_ID || '',
-    otpTemplateId: process.env.EMAILJS_OTP_TEMPLATE_ID || '',
-    publicKey: process.env.EMAILJS_PUBLIC_KEY || '',
-    privateKey: process.env.EMAILJS_PRIVATE_KEY || '',
+    serviceId: (process.env.EMAILJS_SERVICE_ID || process.env.VITE_EMAILJS_SERVICE_ID || '').trim(),
+    otpTemplateId: (
+      process.env.EMAILJS_OTP_TEMPLATE_ID ||
+      process.env.EMAILJS_TEMPLATE_ID ||
+      process.env.VITE_EMAILJS_OTP_TEMPLATE_ID ||
+      process.env.VITE_EMAILJS_TEMPLATE_ID ||
+      ''
+    ).trim(),
+    publicKey: (process.env.EMAILJS_PUBLIC_KEY || process.env.VITE_EMAILJS_PUBLIC_KEY || '').trim(),
+    privateKey: (process.env.EMAILJS_PRIVATE_KEY || '').trim(),
   },
   bkash: {
     mode: process.env.BKASH_MODE || 'manual',
