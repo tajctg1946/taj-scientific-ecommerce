@@ -98,8 +98,8 @@ const websiteSettingsSchema = new mongoose.Schema(
       },
       phone: { type: String, trim: true, default: '+8801737634507' },
       email: { type: String, trim: true, default: 'tajctg1946@gmail.com' },
-      address: { type: String, trim: true, default: 'Chattogram, Bangladesh' },
-      businessHours: { type: String, trim: true, default: 'Saturday – Thursday: 9:30 AM – 6:30 PM (BST)' },
+      address: { type: String, trim: true, default: '400, Andarkilla, BTA Building, Chittagong-4000, Bangladesh' },
+      businessHours: { type: String, trim: true, default: '8:00 AM – 10:00 PM' },
     },
     hero: {
       badge: { type: String, trim: true, default: 'Direct Importer & Nationwide Distributor — Bangladesh' },

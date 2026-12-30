@@ -80,6 +80,22 @@ export async function getOrCreateSettings() {
   let settings = await WebsiteSettings.findOne({ key: 'main' });
   if (!settings) {
     settings = await WebsiteSettings.create({ key: 'main' });
+  } else {
+    let dirty = false;
+    if (!settings.company?.address || settings.company.address === 'Chattogram, Bangladesh') {
+      settings.company.address = '400, Andarkilla, BTA Building, Chittagong-4000, Bangladesh';
+      dirty = true;
+    }
+    if (
+      !settings.company?.businessHours ||
+      settings.company.businessHours === 'Saturday – Thursday: 9:30 AM – 6:30 PM (BST)'
+    ) {
+      settings.company.businessHours = '8:00 AM – 10:00 PM';
+      dirty = true;
+    }
+    if (dirty) {
+      await settings.save();
+    }
   }
   return settings;
 }

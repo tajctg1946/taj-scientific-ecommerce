@@ -40,8 +40,8 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
       'We assist hospitals, clinics, laboratories, and institutional buyers across Bangladesh with dependable supply coordination.',
     phone: '+8801737634507',
     email: 'tajctg1946@gmail.com',
-    address: 'Chattogram, Bangladesh',
-    businessHours: 'Saturday – Thursday: 9:30 AM – 6:30 PM (BST)',
+    address: '400, Andarkilla, BTA Building, Chittagong-4000, Bangladesh',
+    businessHours: '8:00 AM – 10:00 PM',
   },
   hero: {
     badge: 'Direct Importer & Nationwide Distributor — Bangladesh',

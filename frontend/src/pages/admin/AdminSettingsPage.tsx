@@ -510,6 +510,17 @@ export const AdminSettingsPage: React.FC = () => {
                 />
               </div>
               <div className="sm:col-span-2">
+                <label className="mb-1 block text-xs font-semibold">Business Hours / Timing</label>
+                <input
+                  type="text"
+                  value={settings.company.businessHours || ''}
+                  onChange={(e) =>
+                    setSettings({ ...settings, company: { ...settings.company, businessHours: e.target.value } })
+                  }
+                  className="input-field"
+                />
+              </div>
+              <div className="sm:col-span-2">
                 <label className="mb-1 block text-xs font-semibold">Short Company Introduction (Homepage)</label>
                 <textarea
                   rows={2}
