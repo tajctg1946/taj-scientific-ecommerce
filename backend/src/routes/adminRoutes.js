@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as adminController from '../controllers/adminController.js';
+import * as chatController from '../controllers/chatController.js';
 import { requireAuth, requireAdmin } from '../middleware/auth.js';
 import { validate } from '../middleware/validate.js';
 import { uploadMultipleImages, uploadSingleImage } from '../middleware/upload.js';
@@ -11,6 +12,7 @@ import {
   updateOrderStatusSchema,
   verifyPaymentSchema,
   updateDeliveryInfoSchema,
+  chatMessageSchema,
 } from '../validators/schemas.js';
 
 const router = Router();
@@ -75,5 +77,12 @@ router.get('/activity-logs', adminController.adminListActivityLogs);
 // Newsletter subscribers
 router.get('/newsletter', adminController.adminListNewsletterSubscribers);
 router.delete('/newsletter/:id', adminController.adminDeleteNewsletterSubscriber);
+
+// Live temporary chat sessions (10-minute sessions)
+router.get('/chats', chatController.adminListChatSessions);
+router.get('/chats/:id', chatController.adminGetChatSession);
+router.post('/chats/:id/reply', validate(chatMessageSchema), chatController.adminReplyChatSession);
+router.patch('/chats/:id/close', chatController.adminCloseChatSession);
+router.delete('/chats/:id', chatController.adminDeleteChatSession);
 
 export default router;

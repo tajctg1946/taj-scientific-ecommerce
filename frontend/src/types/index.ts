@@ -327,3 +327,24 @@ export interface PaginationMeta {
   total: number;
   totalPages: number;
 }
+
+export interface ChatMessage {
+  _id?: string;
+  sender: 'customer' | 'admin' | 'system';
+  senderName?: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface ChatSession {
+  _id: string;
+  customerName: string;
+  customerPhone: string;
+  status: 'active' | 'expired' | 'closed';
+  expiresAt: string;
+  remainingSeconds: number;
+  messages: ChatMessage[];
+  unreadByAdmin?: number;
+  lastMessageAt: string;
+  createdAt: string;
+}

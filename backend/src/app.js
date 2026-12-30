@@ -15,6 +15,7 @@ import catalogRoutes from './routes/catalogRoutes.js';
 import cartRoutes from './routes/cartRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
+import chatRoutes from './routes/chatRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -39,7 +40,7 @@ export function createApp() {
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Chat-Token'],
     })
   );
 
@@ -82,6 +83,7 @@ export function createApp() {
   app.use('/api', catalogRoutes);
   app.use('/api/cart', cartRoutes);
   app.use('/api/orders', orderRoutes);
+  app.use('/api/chat', chatRoutes);
   app.use('/api/admin', adminRoutes);
 
   app.use(notFoundHandler);

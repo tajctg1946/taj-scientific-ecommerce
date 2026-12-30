@@ -239,3 +239,18 @@ export const updateDeliveryInfoSchema = z.object({
   estimatedDelivery: z.string().trim().max(120).optional().default(''),
   notes: z.string().trim().max(400).optional().default(''),
 });
+
+export const createChatSessionSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your name.').max(120),
+  phone: z
+    .string()
+    .trim()
+    .min(6, 'Please enter a valid phone number.')
+    .max(25)
+    .regex(/^[+0-9\s()-]{6,25}$/, 'Please enter a valid phone number.'),
+  initialMessage: z.string().trim().max(1500).optional().default(''),
+});
+
+export const chatMessageSchema = z.object({
+  text: z.string().trim().min(1, 'Message cannot be empty.').max(1500, 'Message is too long.'),
+});

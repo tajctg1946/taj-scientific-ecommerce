@@ -4,6 +4,7 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CartDrawer } from '../components/layout/CartDrawer';
 import { PageSideMedicalMargins } from '../components/layout/StaticMedicalDecorations';
+import { FloatingChatWidget } from '../components/chat/FloatingChatWidget';
 
 export const StoreLayout: React.FC = () => {
   const { pathname } = useLocation();
@@ -18,6 +19,7 @@ export const StoreLayout: React.FC = () => {
       </main>
       <Footer />
       <CartDrawer />
+      <FloatingChatWidget />
     </div>
   );
 };

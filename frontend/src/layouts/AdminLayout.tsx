@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -12,6 +12,7 @@ import {
   ClipboardList,
   Building2,
   Newspaper,
+  MessageSquare,
   LogOut,
   ExternalLink,
   Menu,
@@ -19,10 +20,12 @@ import {
 } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 
 const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/orders', label: 'Orders & Payments', icon: ShoppingBag },
+  { to: '/admin/chats', label: 'Live Chat', icon: MessageSquare },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Layers },
   { to: '/admin/brands', label: 'Brands', icon: Tag },
@@ -38,6 +41,26 @@ export const AdminLayout: React.FC = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [chatBadge, setChatBadge] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    const pollChatBadge = async () => {
+      try {
+        const { data } = await api.get('/admin/chats', { params: { status: 'active' } });
+        if (!active) return;
+        setChatBadge(Number(data.totalUnread || data.activeCount || 0));
+      } catch {
+        // ignore polling error
+      }
+    };
+    pollChatBadge();
+    const interval = window.setInterval(pollChatBadge, 12000);
+    return () => {
+      active = false;
+      window.clearInterval(interval);
+    };
+  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -76,7 +99,12 @@ export const AdminLayout: React.FC = () => {
             }
           >
             <Icon className="h-4 w-4 shrink-0" />
-            <span>{label}</span>
+            <span className="flex-1">{label}</span>
+            {to === '/admin/chats' && chatBadge > 0 && (
+              <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-gold px-1.5 text-[10px] font-bold text-white">
+                {chatBadge}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>
