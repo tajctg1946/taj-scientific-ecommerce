@@ -201,7 +201,6 @@ export const Header: React.FC = () => {
           {[
             { to: '/products', label: 'Products' },
             { to: '/about', label: 'About Us' },
-            { to: '/clients', label: 'Our Clients' },
             { to: '/media', label: 'Media & Newsletter' },
             { to: '/contact', label: 'Contact Us' },
             { to: '/faq', label: 'FAQ' },
@@ -497,7 +496,6 @@ export const Header: React.FC = () => {
                   { to: '/', label: 'Home' },
                   { to: '/products', label: 'All Products' },
                   { to: '/about', label: 'About Us' },
-                  { to: '/clients', label: 'Our Clients' },
                   { to: '/media', label: 'Media & Newsletter' },
                   { to: '/contact', label: 'Contact Us' },
                   { to: '/faq', label: 'FAQ' },
