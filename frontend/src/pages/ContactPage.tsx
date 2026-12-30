@@ -5,6 +5,7 @@ import { z } from 'zod';
 import emailjs from '@emailjs/browser';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 const contactSchema = z.object({
   name: z.string().trim().min(2, 'Please enter your full name.').max(120),
@@ -100,8 +101,9 @@ export const ContactPage: React.FC = () => {
           {/* Contact Details Sidebar */}
           <div className="space-y-5 lg:col-span-5">
             <div className="card-surface p-6 sm:p-7">
-              <h2 className="font-heading text-xl font-bold text-brand-charcoal">{company.name}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-brand-slate">{company.shortDescription}</p>
+              <div className="border-b border-brand-slate-light/70 pb-5">
+                <BrandLogo heightClass="h-16 sm:h-[74px]" />
+              </div>
 
               <ul className="mt-6 space-y-4">
                 <li className="flex items-start gap-3.5">
