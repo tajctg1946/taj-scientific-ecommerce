@@ -9,7 +9,10 @@ import {
   requestOtpSchema,
   verifyOtpSchema,
 } from '../validators/schemas.js';
-import { calculateDeliveryCharge } from '../services/settingsService.js';
+import {
+  calculateDeliveryCharge,
+  DEFAULT_PRODUCT_CATEGORIES,
+} from '../services/settingsService.js';
 import { sanitizeRequest } from '../middleware/sanitize.js';
 import { generateOrderNumber } from '../utils/orderNumber.js';
 import { slugify } from '../utils/slugify.js';
@@ -168,6 +171,30 @@ test('Validation: Email OTP request and 6-digit verification code schemas', () =
   assert.equal(verifyOtpSchema.safeParse({ email: 'doctor@clinic.bd', otp: '482915' }).success, true);
   assert.equal(verifyOtpSchema.safeParse({ email: 'doctor@clinic.bd', otp: '1234' }).success, false);
   assert.equal(verifyOtpSchema.safeParse({ email: 'doctor@clinic.bd', otp: 'abcdef' }).success, false);
+});
+
+test('Catalog: Default product categories list contains all 15 official categories with unique slugs', () => {
+  assert.equal(DEFAULT_PRODUCT_CATEGORIES.length, 15);
+  const names = DEFAULT_PRODUCT_CATEGORIES.map((c) => c.name);
+  assert.deepEqual(names, [
+    'Medical Equipment',
+    'Surgical Instruments',
+    'Medical Consumables',
+    'Laboratory Chemicals',
+    'Industrial Chemicals',
+    'Laboratory Apparatus',
+    'Analytical and Measuring',
+    'Agricultural Science',
+    'Educational Laboratory',
+    'Hospital Furniture',
+    'Lab Reagents',
+    'Orthopedic Support',
+    'Home Healthcare',
+    'Hearing Care',
+    'Safety & Tools',
+  ]);
+  const slugs = new Set(names.map((n) => slugify(n)));
+  assert.equal(slugs.size, 15);
 });
 
 test('HTTP API: Health check, 404 handling, and authentication enforcement on protected routes', async () => {

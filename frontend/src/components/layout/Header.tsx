@@ -460,7 +460,7 @@ export const Header: React.FC = () => {
       {/* Dynamic Category Navigation Bar */}
       {categories.length > 0 && (
         <div className="hidden border-t border-brand-slate-light/60 bg-white lg:block">
-          <div className="container-page flex items-center gap-1 overflow-x-auto py-1.5">
+          <div className="container-page no-scrollbar flex items-center gap-1 overflow-x-auto py-1.5">
             <Link
               to="/products"
               className="shrink-0 rounded px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-primary-tint"

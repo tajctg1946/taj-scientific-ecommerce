@@ -16,6 +16,7 @@ function escapeRegex(value) {
 export const getPublicSettings = asyncHandler(async (_req, res) => {
   const settings = await getOrCreateSettings();
   const obj = settings.toObject();
+  delete obj.migrations;
   if (obj.paymentSettings?.bkash) {
     obj.paymentSettings.bkash.resolvedMode = getBkashMode(obj.paymentSettings.bkash);
   }

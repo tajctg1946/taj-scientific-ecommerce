@@ -1,5 +1,70 @@
 import WebsiteSettings from '../models/WebsiteSettings.js';
 import FAQ from '../models/FAQ.js';
+import Category from '../models/Category.js';
+import { slugify } from '../utils/slugify.js';
+
+export const DEFAULT_PRODUCT_CATEGORIES = [
+  {
+    name: 'Medical Equipment',
+    description: 'Clinical diagnostic, monitoring, and patient care medical equipment for hospitals and clinics.',
+  },
+  {
+    name: 'Surgical Instruments',
+    description: 'Precision surgical instruments and operating theatre tools for clinical and hospital procedures.',
+  },
+  {
+    name: 'Medical Consumables',
+    description: 'Everyday clinical disposables, dressings, syringes, and sterile medical consumables.',
+  },
+  {
+    name: 'Laboratory Chemicals',
+    description: 'Analytical-grade reagents, solvents, and specialty chemicals for laboratory testing.',
+  },
+  {
+    name: 'Industrial Chemicals',
+    description: 'Quality industrial chemicals for textile, agro, manufacturing, and commercial applications.',
+  },
+  {
+    name: 'Laboratory Apparatus',
+    description: 'Essential laboratory glassware, apparatus, and instruments for testing and research labs.',
+  },
+  {
+    name: 'Analytical and Measuring',
+    description: 'Precision analytical balances, meters, gauges, and scientific measuring instruments.',
+  },
+  {
+    name: 'Agricultural Science',
+    description: 'Soil, water, seed, and crop testing equipment and instruments for agricultural science.',
+  },
+  {
+    name: 'Educational Laboratory',
+    description: 'Teaching apparatus, models, and laboratory kits for schools, colleges, and universities.',
+  },
+  {
+    name: 'Hospital Furniture',
+    description: 'Hospital beds, examination tables, trolleys, cabinets, and clinical ward furniture.',
+  },
+  {
+    name: 'Lab Reagents',
+    description: 'Diagnostic, biochemical, and microbiological reagents for pathology and research labs.',
+  },
+  {
+    name: 'Orthopedic Support',
+    description: 'Braces, splints, supports, and rehabilitation aids for orthopedic care and recovery.',
+  },
+  {
+    name: 'Home Healthcare',
+    description: 'Blood pressure monitors, nebulizers, glucometers, and home medical care devices.',
+  },
+  {
+    name: 'Hearing Care',
+    description: 'Hearing aids, audiology accessories, and personal hearing care solutions.',
+  },
+  {
+    name: 'Safety & Tools',
+    description: 'Personal protective equipment, laboratory safety gear, and technical service tools.',
+  },
+];
 
 const DEFAULT_FAQS = [
   {
@@ -239,6 +304,47 @@ export async function seedInitialFaqsIfEmpty() {
   const count = await FAQ.countDocuments();
   if (count === 0) {
     await FAQ.insertMany(DEFAULT_FAQS);
+  }
+}
+
+function escapeRegex(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export async function seedInitialCategories() {
+  const settings = await getOrCreateSettings();
+  if (settings.migrations?.initialCategoriesSeeded) {
+    return;
+  }
+
+  let createdCount = 0;
+  for (let idx = 0; idx < DEFAULT_PRODUCT_CATEGORIES.length; idx += 1) {
+    const item = DEFAULT_PRODUCT_CATEGORIES[idx];
+    const slug = slugify(item.name);
+    const existing = await Category.findOne({
+      $or: [{ slug }, { name: new RegExp(`^${escapeRegex(item.name)}$`, 'i') }],
+    }).select('_id');
+
+    if (!existing) {
+      await Category.create({
+        name: item.name,
+        slug,
+        description: item.description,
+        displayOrder: idx + 1,
+        isActive: true,
+      });
+      createdCount += 1;
+    }
+  }
+
+  settings.migrations = {
+    ...(settings.migrations?.toObject ? settings.migrations.toObject() : settings.migrations || {}),
+    initialCategoriesSeeded: true,
+  };
+  await settings.save();
+
+  if (createdCount > 0) {
+    console.log(`[Seed] Added ${createdCount} initial product categories.`);
   }
 }
 

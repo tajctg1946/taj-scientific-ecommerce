@@ -2,7 +2,11 @@ import { env, assertRequiredEnv } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/db.js';
 import { createApp } from './app.js';
 import { ensureInitialAdmin } from './services/adminBootstrap.js';
-import { getOrCreateSettings, seedInitialFaqsIfEmpty } from './services/settingsService.js';
+import {
+  getOrCreateSettings,
+  seedInitialFaqsIfEmpty,
+  seedInitialCategories,
+} from './services/settingsService.js';
 
 async function startServer() {
   try {
@@ -10,6 +14,7 @@ async function startServer() {
     await connectDatabase();
     await getOrCreateSettings();
     await seedInitialFaqsIfEmpty();
+    await seedInitialCategories();
     await ensureInitialAdmin();
 
     const app = createApp();

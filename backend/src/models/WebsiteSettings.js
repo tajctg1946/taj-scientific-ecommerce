@@ -299,6 +299,9 @@ const websiteSettingsSchema = new mongoose.Schema(
       type: [mediaPostSchema],
       default: [],
     },
+    migrations: {
+      initialCategoriesSeeded: { type: Boolean, default: false },
+    },
   },
   { timestamps: true }
 );
