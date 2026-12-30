@@ -23,8 +23,12 @@ export const AboutPage: React.FC = () => {
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <h2 className="font-heading text-2xl font-bold text-brand-charcoal">Who We Are</h2>
-            <p className="text-base leading-relaxed text-brand-body">{company.aboutIntroduction}</p>
-            <p className="text-sm leading-relaxed text-brand-slate">{company.businessBackground}</p>
+            <p className="whitespace-pre-line text-base leading-relaxed text-brand-body">
+              {company.aboutIntroduction}
+            </p>
+            <p className="whitespace-pre-line text-sm leading-relaxed text-brand-slate">
+              {company.businessBackground}
+            </p>
           </div>
           <div className="lg:col-span-5">
             <div className="card-surface space-y-4 bg-brand-primary-tint/50 p-6">
