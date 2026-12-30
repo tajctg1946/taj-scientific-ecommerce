@@ -221,14 +221,14 @@ export const HomePage: React.FC = () => {
                         Supply Scope
                       </p>
                       <h2 className="mt-2.5 font-heading text-xl font-bold leading-snug text-white sm:text-2xl">
-                        Clinical, Laboratory &amp; Surgical Instrumentation
+                        Medical, Scientific &amp; Surgical Instrumentation
                       </h2>
                       <div className="mt-6 grid grid-cols-1 gap-3.5 text-xs text-white/90 sm:grid-cols-2 sm:gap-4">
                         {[
-                          'Laboratory Equipment',
-                          'Surgical Instruments',
-                          'Diagnostic Devices',
-                          'Hospital Supplies',
+                          'Medical Equipment',
+                          'Surgical & Healthcare',
+                          'Scientific Equipment',
+                          'Chemicals',
                         ].map((item) => (
                           <div
                             key={item}
