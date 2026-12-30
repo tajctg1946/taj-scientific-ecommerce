@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   PhoneCall,
   Globe2,
   Stethoscope,
@@ -44,6 +46,39 @@ export const HomePage: React.FC = () => {
   const [productsLoading, setProductsLoading] = useState(true);
   const [headlineIndex, setHeadlineIndex] = useState(0);
   const [atTop, setAtTop] = useState(true);
+  const categoryTrackRef = useRef<HTMLDivElement | null>(null);
+  const categoryPausedRef = useRef(false);
+
+  // Smooth horizontal auto-scroll for real MongoDB categories (pauses on hover/touch)
+  useEffect(() => {
+    if (categories.length <= 1) return;
+    let rafId = 0;
+    let lastTime = performance.now();
+
+    const step = (now: number) => {
+      const el = categoryTrackRef.current;
+      const dt = Math.min(64, now - lastTime);
+      lastTime = now;
+
+      if (el && !categoryPausedRef.current) {
+        el.scrollLeft += (dt * 42) / 1000; // ~42px/sec smooth horizontal glide
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
+          el.scrollLeft -= halfWidth;
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [categories.length]);
+
+  const nudgeCategories = (direction: -1 | 1) => {
+    const el = categoryTrackRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 300, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const onScroll = () => {
@@ -317,12 +352,34 @@ export const HomePage: React.FC = () => {
                 className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
               />
             </div>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
-            >
-              View full catalogue <ArrowRight className="h-4 w-4" />
-            </Link>
+            <div className="flex items-center gap-3">
+              {categories.length > 1 && (
+                <div className="hidden items-center gap-1.5 sm:flex">
+                  <button
+                    type="button"
+                    onClick={() => nudgeCategories(-1)}
+                    aria-label="Scroll categories left"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-slate-light bg-white text-brand-charcoal transition-colors hover:border-brand-primary hover:text-brand-primary"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => nudgeCategories(1)}
+                    aria-label="Scroll categories right"
+                    className="flex h-8 w-8 items-center justify-center rounded-md border border-brand-slate-light bg-white text-brand-charcoal transition-colors hover:border-brand-primary hover:text-brand-primary"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+              <Link
+                to="/products"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
+              >
+                View full catalogue <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
 
           <div className="mt-8">
@@ -339,12 +396,27 @@ export const HomePage: React.FC = () => {
                 description="Product categories configured in the administrator dashboard will appear here automatically."
               />
             ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {categories.map((cat) => (
+              <div
+                ref={categoryTrackRef}
+                onMouseEnter={() => {
+                  categoryPausedRef.current = true;
+                }}
+                onMouseLeave={() => {
+                  categoryPausedRef.current = false;
+                }}
+                onTouchStart={() => {
+                  categoryPausedRef.current = true;
+                }}
+                onTouchEnd={() => {
+                  categoryPausedRef.current = false;
+                }}
+                className="no-scrollbar flex gap-5 overflow-x-auto pb-2"
+              >
+                {(categories.length > 1 ? [...categories, ...categories] : categories).map((cat, idx) => (
                   <Link
-                    key={cat._id}
+                    key={`${cat._id}-${idx}`}
                     to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                    className="group card-surface flex flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-brand-primary/40 hover:shadow-card-hover"
+                    className="group card-surface flex w-[255px] shrink-0 flex-col overflow-hidden transition-all hover:-translate-y-0.5 hover:border-brand-primary/40 hover:shadow-card-hover sm:w-[275px]"
                   >
                     <div className="relative h-36 w-full overflow-hidden border-b border-brand-slate-light/60 bg-brand-primary-tint/60">
                       {cat.image?.url ? (
