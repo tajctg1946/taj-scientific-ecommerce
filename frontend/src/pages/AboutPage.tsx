@@ -151,7 +151,7 @@ export const AboutPage: React.FC = () => {
             <p className="mt-3 text-sm leading-relaxed text-brand-body">{company.customerCommitment}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/products" className="btn-primary">
-                Explore Equipment Catalogue <ArrowRight className="h-4 w-4" />
+                Explore Product Catalogue <ArrowRight className="h-4 w-4" />
               </Link>
               <Link to="/contact" className="btn-secondary">
                 Contact Our Team

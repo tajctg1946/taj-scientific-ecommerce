@@ -268,7 +268,7 @@ export const ProductsPage: React.FC = () => {
       {/* Page Title Header */}
       <div className="flex flex-col justify-between gap-4 border-b border-brand-slate-light pb-6 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Equipment Catalogue</p>
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Product Catalogue</p>
           <h1 className="mt-1 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
             {activeCategoryObj
               ? activeCategoryObj.name

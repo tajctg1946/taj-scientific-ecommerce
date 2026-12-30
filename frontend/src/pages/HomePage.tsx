@@ -333,7 +333,7 @@ export const HomePage: React.FC = () => {
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Equipment Catalogue</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Product Catalogue</p>
               <ScrollFadeHeading
                 text="Browse by Category"
                 atTop={atTop}
@@ -368,7 +368,7 @@ export const HomePage: React.FC = () => {
                 to="/products"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
               >
-                View full catalogue <ArrowRight className="h-4 w-4" />
+                View All Categories <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
