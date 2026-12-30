@@ -50,7 +50,7 @@ interface ScrollFadeHeadingProps {
 const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({ text, atTop, className = '' }) => {
   const ref = useRef<HTMLHeadingElement | null>(null);
   const isInView = useInView(ref, { amount: 0.35 });
-  const chunks = useMemo(() => chunkByWords(text, 4), [text]);
+  const chunks = useMemo(() => chunkByWords(text, 2), [text]);
   const shouldShow = !atTop && isInView;
 
   return (
@@ -61,8 +61,8 @@ const ScrollFadeHeading: React.FC<ScrollFadeHeadingProps> = ({ text, atTop, clas
           initial={{ opacity: 0, y: 12 }}
           animate={shouldShow ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{
-            delay: shouldShow ? idx * 0.28 : 0,
-            duration: shouldShow ? 0.5 : 0.22,
+            delay: shouldShow ? idx * 0.2 : 0,
+            duration: shouldShow ? 0.45 : 0.2,
             ease: [0.22, 1, 0.36, 1],
           }}
           className="inline-block mr-[0.28em]"
