@@ -22,6 +22,7 @@ import { useSite } from '../context/SiteContext';
 import { CategoryCardSkeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ScrollFadeHeading, chunkByWords } from '../components/ui/ScrollFadeHeading';
+import { HeroMedicalCanvas } from '../components/hero/HeroMedicalCanvas';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Globe2,
@@ -125,14 +126,20 @@ export const HomePage: React.FC = () => {
 
   return (
     <div>
-      {/* A. Corporate Hero Section */}
-      <section className="relative overflow-hidden border-b border-brand-slate-light bg-white">
-        <div
-          className="pointer-events-none absolute inset-y-0 right-0 hidden w-1/2 bg-gradient-to-l from-brand-primary-tint/90 via-brand-primary-tint/40 to-transparent lg:block"
-          aria-hidden="true"
-        />
-        <div className="container-page relative py-12 sm:py-16 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* A. Corporate Hero Section — Warm Heritage Gold Outlined Motion Box with Mirrored Diagonal Gradient */}
+      <section className="border-b border-brand-slate-light bg-white py-6 sm:py-8 lg:py-10">
+        <div className="container-page">
+          <div
+            style={{
+              background:
+                'linear-gradient(135deg, #FFFDF5 0%, #FBF3DC 24%, #E8C984 50%, #FBF3DC 76%, #FFFDF5 100%)',
+            }}
+            className="relative overflow-hidden rounded-xl border-2 border-brand-gold/80 px-6 py-10 shadow-card sm:px-10 sm:py-14 lg:px-12 lg:py-16"
+          >
+            {/* 20 Detailed Warm Heritage Gold Medical & Surgical Instruments Bouncing Inside the Outline */}
+            <HeroMedicalCanvas />
+
+            <div className="relative z-10 grid items-center gap-10 lg:grid-cols-12">
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -277,6 +284,7 @@ export const HomePage: React.FC = () => {
                 )}
               </div>
             </motion.div>
+            </div>
           </div>
         </div>
       </section>
