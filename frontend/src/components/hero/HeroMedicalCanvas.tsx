@@ -344,6 +344,232 @@ const INSTRUMENTS: InstrumentDef[] = [
       </svg>
     ),
   },
+  {
+    id: 'microscope',
+    label: 'Laboratory Microscope',
+    size: 58,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Eyepiece & body tube */}
+        <path d="M29 8L37 11L32 27L24 24Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M30 5L38 8" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
+        {/* Objective turret */}
+        <path d="M24 24L22 30M29 26L28 31" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
+        {/* Curved arm & focus knob */}
+        <path d="M34 19C44 21 48 31 45 43C43 48 39 51 35 52" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
+        <circle cx="44" cy="34" r="3" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.6" />
+        {/* Stage & illuminator */}
+        <path d="M16 37H37" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
+        <path d="M24 44H30" stroke={STROKE_LIGHT} strokeWidth="1.6" strokeLinecap="round" />
+        {/* Base */}
+        <path d="M14 55H48C48 51 44 49 38 49H24C18 49 14 51 14 55Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'telescope',
+    label: 'Scientific Telescope',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Optical tube */}
+        <path d="M11 25L49 11L53 21L14 32Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        {/* Eyepiece & finder scope */}
+        <path d="M7 27L12 25.5L13.5 30.5L8.5 32Z" stroke={STROKE} strokeWidth="1.6" />
+        <path d="M27 15L41 10" stroke={STROKE_LIGHT} strokeWidth="1.5" strokeLinecap="round" />
+        {/* Mount & tripod legs */}
+        <circle cx="32" cy="28" r="3" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
+        <path d="M32 31L18 56M32 31L32 57M32 31L46 56" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M24 45H40" stroke={STROKE_LIGHT} strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'chemical-formula',
+    label: 'Chemical Molecular Formula',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Benzene hexagon */}
+        <polygon points="32,14 46,22 46,38 32,46 18,38 18,22" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        {/* Double bonds inside ring */}
+        <path d="M32 18.5L42 24.3M42 35.8L32 41.5M22 35.8V24.3" stroke={STROKE_LIGHT} strokeWidth="1.4" strokeLinecap="round" />
+        {/* Substituent bonds & atom nodes */}
+        <path d="M32 14V6M46 22L54 17M18 38L10 43M32 46V54" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
+        <circle cx="32" cy="6" r="2.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <circle cx="55" cy="16.5" r="2.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <circle cx="9.5" cy="43.5" r="2.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <circle cx="32" cy="55.5" r="2.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+      </svg>
+    ),
+  },
+  {
+    id: 'skeleton',
+    label: 'Anatomical Skeleton',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Skull */}
+        <path d="M24 14C24 9.5 27.5 6.5 32 6.5C36.5 6.5 40 9.5 40 14C40 17 38.2 19 36.5 20V23H27.5V20C25.8 19 24 17 24 14Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
+        <circle cx="29" cy="14" r="1.6" fill={STROKE} />
+        <circle cx="35" cy="14" r="1.6" fill={STROKE} />
+        {/* Spine */}
+        <path d="M32 23V54" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+        {/* Clavicles & ribcage */}
+        <path d="M20 27H44" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
+        <path d="M22 32C25 30.5 39 30.5 42 32M21 37C25 35.5 39 35.5 43 37M23 42C26 40.5 38 40.5 41 42" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
+        {/* Pelvis */}
+        <path d="M22 50C24 47 28 47 32 50C36 47 40 47 42 50C40 55 36 56 32 54C28 56 24 55 22 50Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.6" />
+      </svg>
+    ),
+  },
+  {
+    id: 'wheelchair',
+    label: 'Medical Wheelchair',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Push handle, backrest, seat & footrest */}
+        <path d="M16 14H21L24 35H44L49 49H55" stroke={STROKE} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M23 26H39" stroke={STROKE_LIGHT} strokeWidth="1.6" strokeLinecap="round" />
+        {/* Large rear wheel + spokes */}
+        <circle cx="26" cy="44" r="12" fill={FILL_SOFT} stroke={STROKE} strokeWidth="2" />
+        <circle cx="26" cy="44" r="4" stroke={STROKE_LIGHT} strokeWidth="1.4" />
+        <path d="M26 32V56M14 44H38" stroke={STROKE_LIGHT} strokeWidth="1.2" />
+        {/* Front caster wheel */}
+        <circle cx="48" cy="52" r="4" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" />
+      </svg>
+    ),
+  },
+  {
+    id: 'crutch',
+    label: 'Medical Crutch',
+    size: 54,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Axillary top pad */}
+        <path d="M36 9L52 21" stroke={STROKE} strokeWidth="3.2" strokeLinecap="round" />
+        {/* Twin side shafts converging */}
+        <path d="M38 11L23 39L14 55" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M50 20L27 42L14 55" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+        {/* Handgrip bar */}
+        <path d="M28 28L36 34" stroke={STROKE} strokeWidth="2.4" strokeLinecap="round" />
+        {/* Rubber tip */}
+        <path d="M12 53L16 57" stroke={STROKE} strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'beaker-test-tubes',
+    label: 'Beaker & Test Tubes',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Graduated Beaker */}
+        <path d="M10 18H36L34 52C34 54 32 55 30 55H16C14 55 12 54 12 52L10 18Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M12 38H34" stroke={STROKE_LIGHT} strokeWidth="1.5" />
+        <path d="M15 26H20M15 32H19M15 44H20" stroke={STROKE} strokeWidth="1.4" strokeLinecap="round" />
+        {/* Tilted Test Tube */}
+        <path d="M44 12L55 18L44 49C43 52 39 53 37 51C35 49 35 46 36 44L44 12Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M43 11L56 18" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+        <circle cx="43" cy="37" r="1.4" fill={STROKE} />
+        <circle cx="46" cy="31" r="1.1" fill={STROKE_LIGHT} />
+      </svg>
+    ),
+  },
+  {
+    id: 'earth',
+    label: 'Global Earth',
+    size: 54,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        <circle cx="32" cy="32" r="21" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.9" />
+        {/* Latitude & longitude lines */}
+        <ellipse cx="32" cy="32" rx="10" ry="21" stroke={STROKE} strokeWidth="1.4" />
+        <path d="M11 32H53M15 22H49M15 42H49" stroke={STROKE_LIGHT} strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M32 11V53" stroke={STROKE_LIGHT} strokeWidth="1.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'man-in-lab',
+    label: 'Scientist Working in Lab',
+    size: 58,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Scientist head & safety goggles */}
+        <circle cx="26" cy="14" r="6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" />
+        <path d="M22 13.5H30" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
+        {/* Lab coat torso & arms */}
+        <path d="M14 48V31C14 25 19 22 26 22C31 22 35 24 37 28L43 32" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M26 22V48M20 26L26 32L32 26" stroke={STROKE_LIGHT} strokeWidth="1.4" strokeLinecap="round" />
+        {/* Lab bench */}
+        <path d="M8 49H56" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
+        {/* Conical Erlenmeyer flask on bench */}
+        <path d="M46 28V35L53 47H40L47 35V28" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M44 28H49" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'human-brain',
+    label: 'Human Brain',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Outer cerebral cortex contour */}
+        <path
+          d="M19 36C13 35 10 30 11 24C12 18 17 14 23 14C26 10 33 9 38 12C44 11 50 15 52 21C55 25 54 32 49 35C48 40 44 43 39 43C36 45 31 45 28 43C23 44 19 41 19 36Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Gyri & sulci folds */}
+        <path d="M22 22C25 20 29 21 30 25C31 29 26 31 23 30" stroke={STROKE} strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M35 18C38 17 42 19 42 23C42 27 38 29 35 28" stroke={STROKE} strokeWidth="1.4" strokeLinecap="round" />
+        <path d="M29 34C33 33 38 35 42 33" stroke={STROKE_LIGHT} strokeWidth="1.4" strokeLinecap="round" />
+        {/* Brainstem */}
+        <path d="M33 44C33 49 34 53 37 56M38 43C38 48 39 51 42 54" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'hospital-bed',
+    label: 'Hospital Bed',
+    size: 58,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Headboard, footboard & bed frame */}
+        <path d="M9 22V50M53 30V50M9 42H53" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
+        {/* Inclined mattress & pillow */}
+        <path d="M11 33L22 37H51V42H11V33Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" strokeLinejoin="round" />
+        <rect x="12" y="28" width="9" height="4.5" rx="2" transform="rotate(14 12 28)" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        {/* Side safety rail */}
+        <path d="M25 33H45V39H25V33Z" stroke={STROKE_LIGHT} strokeWidth="1.4" />
+        {/* Wheels */}
+        <circle cx="13" cy="52.5" r="2.5" stroke={STROKE} strokeWidth="1.7" />
+        <circle cx="49" cy="52.5" r="2.5" stroke={STROKE} strokeWidth="1.7" />
+        {/* IV Drip Stand */}
+        <path d="M56 12V50M52 12H59" stroke={STROKE_LIGHT} strokeWidth="1.5" strokeLinecap="round" />
+        <rect x="52.5" y="15" width="3.5" height="6" rx="1" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.2" />
+      </svg>
+    ),
+  },
+  {
+    id: 'dna-helix',
+    label: 'DNA Double Helix',
+    size: 54,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Intertwined double helix strands */}
+        <path d="M20 8C20 20 44 22 44 32C44 42 20 44 20 56" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+        <path d="M44 8C44 20 20 22 20 32C20 42 44 44 44 56" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+        {/* Base-pair rungs */}
+        <path d="M23 13H41M26 19H38M25 27H39M25 37H39M26 45H38M23 51H41" stroke={STROKE_LIGHT} strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+    ),
+  },
 ];
 
 interface BodyState {
@@ -372,7 +598,7 @@ export const HeroMedicalCanvas: React.FC = () => {
       const rect = container.getBoundingClientRect();
       const width = Math.max(320, rect.width);
       const height = Math.max(320, rect.height);
-      const cols = 5;
+      const cols = 8;
       const rows = 4;
       const cellW = (width - PADDING * 2) / cols;
       const cellH = (height - PADDING * 2) / rows;
@@ -507,7 +733,7 @@ export const HeroMedicalCanvas: React.FC = () => {
             width: `${inst.size}px`,
             height: `${inst.size}px`,
           }}
-          className="absolute left-0 top-0 opacity-[0.34] will-change-transform"
+          className="absolute left-0 top-0 opacity-[0.30] will-change-transform"
         >
           {inst.render()}
         </div>
