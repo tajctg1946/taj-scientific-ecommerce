@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Search,
@@ -44,6 +44,8 @@ export const Header: React.FC = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cart, setDrawerOpen } = useCart();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isProductsPage = pathname === '/products';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [topBannerVisible, setTopBannerVisible] = useState(true);
@@ -292,7 +294,7 @@ export const Header: React.FC = () => {
 
       {/* Prominent Search Bar Row */}
       <div className="relative border-t border-brand-slate-light/70 bg-brand-surface/80 py-2.5">
-        <SearchBarMedicalBackdrop />
+        {isProductsPage && <SearchBarMedicalBackdrop />}
         <div className="container-page relative z-10" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">
             <div className="flex overflow-hidden rounded-md border border-brand-slate-light bg-white shadow-sm focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15">
