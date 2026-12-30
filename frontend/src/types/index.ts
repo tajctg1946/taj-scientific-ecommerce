@@ -228,9 +228,13 @@ export interface ClientEntry {
   isActive: boolean;
 }
 
+export type MediaPlatform = 'Article' | 'YouTube' | 'Instagram' | 'TikTok' | 'Facebook';
+
 export interface MediaPost {
   _id?: string;
   title: string;
+  platform?: MediaPlatform;
+  mediaUrl?: string;
   category: string;
   publishedDate: string;
   summary: string;

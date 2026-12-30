@@ -1,31 +1,30 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Trash2, Edit3, Upload, Loader2, X, Newspaper, Mail } from 'lucide-react';
+import { Plus, Trash2, Edit3, Upload, Loader2, X, Newspaper, ExternalLink } from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useSite } from '../../context/SiteContext';
-import type { MediaPost } from '../../types';
-import { extractErrorMessage, formatDate } from '../../utils/format';
+import type { MediaPlatform, MediaPost } from '../../types';
+import { extractErrorMessage } from '../../utils/format';
 
-interface Subscriber {
-  _id: string;
-  email: string;
-  name?: string;
-  organization?: string;
-  createdAt: string;
-}
+const PLATFORM_OPTIONS: Array<{ value: MediaPlatform; label: string; placeholder: string }> = [
+  { value: 'Article', label: 'News / Newsletter Article', placeholder: 'Optional external reference URL' },
+  { value: 'YouTube', label: 'YouTube Video / Short', placeholder: 'https://www.youtube.com/watch?v=...' },
+  { value: 'Instagram', label: 'Instagram Post / Reel', placeholder: 'https://www.instagram.com/p/... or /reel/...' },
+  { value: 'TikTok', label: 'TikTok Video', placeholder: 'https://www.tiktok.com/@username/video/...' },
+  { value: 'Facebook', label: 'Facebook Post / Video', placeholder: 'https://www.facebook.com/...' },
+];
 
 export const AdminMediaNewsletterPage: React.FC = () => {
   const toast = useToast();
   const { refreshSiteData } = useSite();
 
-  const [tab, setTab] = useState<'media' | 'subscribers'>('media');
   const [posts, setPosts] = useState<MediaPost[]>([]);
-  const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [loading, setLoading] = useState(true);
-
   const [editingIdx, setEditingIdx] = useState<number | 'new' | null>(null);
   const [draft, setDraft] = useState<MediaPost>({
     title: '',
+    platform: 'Article',
+    mediaUrl: '',
     category: 'Company News',
     publishedDate: new Date().toISOString().slice(0, 10),
     summary: '',
@@ -40,12 +39,8 @@ export const AdminMediaNewsletterPage: React.FC = () => {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [settingsRes, subRes] = await Promise.all([
-        api.get('/admin/settings'),
-        api.get('/admin/newsletter'),
-      ]);
-      setPosts(settingsRes.data?.settings?.mediaPosts || []);
-      setSubscribers(subRes.data?.subscribers || []);
+      const { data } = await api.get('/admin/settings');
+      setPosts(data.settings?.mediaPosts || []);
     } catch (err) {
       toast.error(extractErrorMessage(err));
     } finally {
@@ -84,7 +79,7 @@ export const AdminMediaNewsletterPage: React.FC = () => {
       const img = data.images?.[0];
       if (img) {
         setDraft((prev) => ({ ...prev, imageUrl: img.url, imagePublicId: img.publicId }));
-        toast.success('Media image uploaded.');
+        toast.success('Cover image uploaded.');
       }
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Image upload failed.'));
@@ -99,7 +94,7 @@ export const AdminMediaNewsletterPage: React.FC = () => {
       editingIdx === 'new'
         ? [draft, ...posts]
         : posts.map((p, i) => (i === editingIdx ? draft : p));
-    await persistPosts(next, editingIdx === 'new' ? 'Media post published.' : 'Media post updated.');
+    await persistPosts(next, editingIdx === 'new' ? 'Post published.' : 'Post updated.');
     setEditingIdx(null);
   };
 
@@ -107,20 +102,12 @@ export const AdminMediaNewsletterPage: React.FC = () => {
     if (!window.confirm(`Delete post "${posts[idx].title}"?`)) return;
     await persistPosts(
       posts.filter((_, i) => i !== idx),
-      'Media post deleted.'
+      'Post deleted.'
     );
   };
 
-  const handleDeleteSubscriber = async (sub: Subscriber) => {
-    if (!window.confirm(`Remove subscriber ${sub.email}?`)) return;
-    try {
-      await api.delete(`/admin/newsletter/${sub._id}`);
-      toast.info('Subscriber removed.');
-      setSubscribers((prev) => prev.filter((s) => s._id !== sub._id));
-    } catch (err) {
-      toast.error(extractErrorMessage(err));
-    }
-  };
+  const selectedPlatformMeta =
+    PLATFORM_OPTIONS.find((p) => p.value === (draft.platform || 'Article')) || PLATFORM_OPTIONS[0];
 
   return (
     <div className="space-y-6">
@@ -128,190 +115,133 @@ export const AdminMediaNewsletterPage: React.FC = () => {
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-charcoal">Media &amp; Newsletter</h1>
           <p className="mt-1 text-sm text-brand-slate">
-            Publish newsroom updates and manage newsletter subscribers.
+            Publish official news bulletins and embed social media posts from YouTube, Instagram, TikTok, and Facebook.
           </p>
         </div>
-        {tab === 'media' && (
-          <button
-            type="button"
-            onClick={() => {
-              setDraft({
-                title: '',
-                category: 'Company News',
-                publishedDate: new Date().toISOString().slice(0, 10),
-                summary: '',
-                content: '',
-                imageUrl: '',
-                imagePublicId: '',
-                isPublished: true,
-              });
-              setEditingIdx('new');
-            }}
-            className="btn-primary"
-          >
-            <Plus className="h-4 w-4" /> New Media Post
-          </button>
-        )}
-      </div>
-
-      {/* Tabs */}
-      <div className="flex gap-2 border-b border-brand-slate-light pb-3">
         <button
           type="button"
-          onClick={() => setTab('media')}
-          className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
-            tab === 'media'
-              ? 'bg-brand-primary text-white'
-              : 'border border-brand-slate-light bg-white text-brand-charcoal hover:bg-brand-primary-tint'
-          }`}
+          onClick={() => {
+            setDraft({
+              title: '',
+              platform: 'Article',
+              mediaUrl: '',
+              category: 'Company News',
+              publishedDate: new Date().toISOString().slice(0, 10),
+              summary: '',
+              content: '',
+              imageUrl: '',
+              imagePublicId: '',
+              isPublished: true,
+            });
+            setEditingIdx('new');
+          }}
+          className="btn-primary"
         >
-          <Newspaper className="h-4 w-4" /> Media Posts ({posts.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('subscribers')}
-          className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${
-            tab === 'subscribers'
-              ? 'bg-brand-primary text-white'
-              : 'border border-brand-slate-light bg-white text-brand-charcoal hover:bg-brand-primary-tint'
-          }`}
-        >
-          <Mail className="h-4 w-4" /> Newsletter Subscribers ({subscribers.length})
+          <Plus className="h-4 w-4" /> Add News / Social Post
         </button>
       </div>
 
-      {tab === 'media' ? (
-        <div className="card-surface overflow-hidden">
-          {loading ? (
-            <div className="p-8 text-center text-sm text-brand-slate">Loading media posts...</div>
-          ) : posts.length === 0 ? (
-            <div className="p-10 text-center text-sm text-brand-slate">
-              No media posts yet. Click &ldquo;New Media Post&rdquo; to publish an announcement.
-            </div>
-          ) : (
-            <ul className="divide-y divide-brand-slate-light/70">
-              {posts.map((post, idx) => (
-                <li key={post._id || idx} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded bg-brand-primary-tint px-2 py-0.5 text-[11px] font-semibold text-brand-primary">
+      <div className="card-surface overflow-hidden">
+        {loading ? (
+          <div className="p-8 text-center text-sm text-brand-slate">Loading media &amp; news...</div>
+        ) : posts.length === 0 ? (
+          <div className="p-10 text-center">
+            <Newspaper className="mx-auto h-9 w-9 text-brand-slate/60" />
+            <p className="mt-2 font-heading text-base font-semibold">No posts published yet</p>
+            <p className="mt-1 text-xs text-brand-slate">
+              Add a news article or paste a YouTube, Instagram, TikTok, or Facebook link to feature it on the Media &amp; Newsletter page.
+            </p>
+          </div>
+        ) : (
+          <ul className="divide-y divide-brand-slate-light/70">
+            {posts.map((post, idx) => (
+              <li key={post._id || idx} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded bg-brand-primary-tint px-2 py-0.5 text-[11px] font-semibold text-brand-primary">
+                      {post.platform || 'Article'}
+                    </span>
+                    {post.category && (
+                      <span className="rounded bg-brand-surface px-2 py-0.5 text-[11px] font-medium text-brand-slate">
                         {post.category}
                       </span>
-                      <span className="text-[11px] text-brand-slate">{post.publishedDate}</span>
-                      <span
-                        className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
-                          post.isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {post.isPublished ? 'Published' : 'Draft'}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-heading text-sm font-bold text-brand-charcoal">{post.title}</p>
-                    {post.summary && <p className="mt-0.5 line-clamp-2 text-xs text-brand-slate">{post.summary}</p>}
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDraft({ ...post });
-                        setEditingIdx(idx);
-                      }}
-                      className="rounded border border-brand-slate-light p-1.5 hover:bg-brand-primary-tint hover:text-brand-primary"
+                    )}
+                    <span className="text-[11px] text-brand-slate">{post.publishedDate}</span>
+                    <span
+                      className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                        post.isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                      }`}
                     >
-                      <Edit3 className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDeletePost(idx)}
-                      className="rounded border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
+                      {post.isPublished ? 'Published' : 'Draft'}
+                    </span>
                   </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      ) : (
-        <div className="card-surface overflow-hidden">
-          {loading ? (
-            <div className="p-8 text-center text-sm text-brand-slate">Loading subscribers...</div>
-          ) : subscribers.length === 0 ? (
-            <div className="p-10 text-center text-sm text-brand-slate">No newsletter subscribers yet.</div>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-brand-slate-light bg-brand-surface text-brand-slate">
-                  <tr>
-                    <th className="px-4 py-3 font-semibold">Email</th>
-                    <th className="px-4 py-3 font-semibold">Name</th>
-                    <th className="px-4 py-3 font-semibold">Organization</th>
-                    <th className="px-4 py-3 font-semibold">Subscribed On</th>
-                    <th className="px-4 py-3 text-right font-semibold">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-brand-slate-light/60">
-                  {subscribers.map((sub) => (
-                    <tr key={sub._id} className="hover:bg-brand-surface/50">
-                      <td className="px-4 py-3 font-semibold text-brand-charcoal">{sub.email}</td>
-                      <td className="px-4 py-3 text-brand-body">{sub.name || '—'}</td>
-                      <td className="px-4 py-3 text-brand-slate">{sub.organization || '—'}</td>
-                      <td className="px-4 py-3 text-brand-slate">{formatDate(sub.createdAt)}</td>
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteSubscriber(sub)}
-                          className="rounded border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
+                  <p className="mt-1 font-heading text-sm font-bold text-brand-charcoal">{post.title}</p>
+                  {post.summary && <p className="mt-0.5 line-clamp-2 text-xs text-brand-slate">{post.summary}</p>}
+                  {post.mediaUrl && (
+                    <a
+                      href={post.mediaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-brand-primary hover:underline"
+                    >
+                      {post.mediaUrl} <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDraft({ platform: 'Article', mediaUrl: '', ...post });
+                      setEditingIdx(idx);
+                    }}
+                    className="rounded border border-brand-slate-light p-1.5 hover:bg-brand-primary-tint hover:text-brand-primary"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeletePost(idx)}
+                    className="rounded border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
 
       {editingIdx !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-charcoal/55 p-4">
           <form onSubmit={handleSavePost} className="max-h-[90vh] w-full max-w-xl overflow-y-auto space-y-4 rounded-lg bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-brand-slate-light pb-3">
               <h2 className="font-heading text-lg font-bold">
-                {editingIdx === 'new' ? 'New Media Post' : 'Edit Media Post'}
+                {editingIdx === 'new' ? 'Add News / Social Media Post' : 'Edit Post'}
               </h2>
               <button type="button" onClick={() => setEditingIdx(null)}>
                 <X className="h-5 w-5 text-brand-slate" />
               </button>
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-semibold">Headline / Title *</label>
-              <input
-                type="text"
-                required
-                value={draft.title}
-                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
-                className="input-field"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold">Category</label>
-                <input
-                  type="text"
-                  value={draft.category}
-                  onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-                  placeholder="Company News, Exhibition, Product Launch"
+                <label className="mb-1 block text-xs font-semibold">Source / Platform *</label>
+                <select
+                  value={draft.platform || 'Article'}
+                  onChange={(e) => setDraft({ ...draft, platform: e.target.value as MediaPlatform })}
                   className="input-field"
-                />
+                >
+                  {PLATFORM_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold">Date</label>
+                <label className="mb-1 block text-xs font-semibold">Publish Date</label>
                 <input
                   type="date"
                   value={draft.publishedDate}
@@ -322,7 +252,51 @@ export const AdminMediaNewsletterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold">Short Summary</label>
+              <label className="mb-1 block text-xs font-semibold">Headline / Title *</label>
+              <input
+                type="text"
+                required
+                value={draft.title}
+                onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+                placeholder="e.g., New Surgical Equipment Shipment Arrived"
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold">
+                {draft.platform && draft.platform !== 'Article'
+                  ? `${draft.platform} Post / Video URL *`
+                  : 'External Link (Optional)'}
+              </label>
+              <input
+                type="url"
+                required={Boolean(draft.platform && draft.platform !== 'Article')}
+                value={draft.mediaUrl || ''}
+                onChange={(e) => setDraft({ ...draft, mediaUrl: e.target.value })}
+                placeholder={selectedPlatformMeta.placeholder}
+                className="input-field"
+              />
+              {draft.platform && draft.platform !== 'Article' && (
+                <p className="mt-1 text-[11px] text-brand-slate">
+                  Paste the full public {draft.platform} URL — it will automatically embed on the Media &amp; Newsletter page.
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Category Tag</label>
+              <input
+                type="text"
+                value={draft.category}
+                onChange={(e) => setDraft({ ...draft, category: e.target.value })}
+                placeholder="Company News, Product Demo, Exhibition, Announcement"
+                className="input-field"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-xs font-semibold">Short Summary / Caption</label>
               <input
                 type="text"
                 value={draft.summary}
@@ -332,7 +306,7 @@ export const AdminMediaNewsletterPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-semibold">Full Article / Notice</label>
+              <label className="mb-1 block text-xs font-semibold">Full News Content (Optional)</label>
               <textarea
                 rows={4}
                 value={draft.content}
@@ -342,7 +316,7 @@ export const AdminMediaNewsletterPage: React.FC = () => {
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-semibold">Banner Image (Optional)</label>
+              <label className="block text-xs font-semibold">Cover Image (Optional — for News Articles or Thumbnails)</label>
               <div className="flex items-center gap-3">
                 <label className="btn-secondary cursor-pointer py-2 text-xs">
                   {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}

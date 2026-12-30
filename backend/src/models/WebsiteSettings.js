@@ -43,6 +43,12 @@ const clientEntrySchema = new mongoose.Schema(
 const mediaPostSchema = new mongoose.Schema(
   {
     title: { type: String, required: true, trim: true, maxlength: 220 },
+    platform: {
+      type: String,
+      enum: ['Article', 'YouTube', 'Instagram', 'TikTok', 'Facebook'],
+      default: 'Article',
+    },
+    mediaUrl: { type: String, trim: true, default: '', maxlength: 600 },
     category: { type: String, trim: true, default: 'Company News', maxlength: 80 },
     publishedDate: { type: String, trim: true, default: '' },
     summary: { type: String, trim: true, default: '', maxlength: 500 },
