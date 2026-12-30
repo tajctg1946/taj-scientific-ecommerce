@@ -88,7 +88,7 @@ export const AdminClientsPage: React.FC = () => {
     try {
       const fd = new FormData();
       fd.append('image', file);
-      const { data } = await api.post('/admin/upload/single?folder=brands', fd, {
+      const { data } = await api.post('/admin/upload/single?folder=clients', fd, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       const img = data.images?.[0];
@@ -123,9 +123,9 @@ export const AdminClientsPage: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-brand-charcoal">Our Clients Management</h1>
+          <h1 className="font-heading text-2xl font-bold text-brand-charcoal">Our Clients Logo Management</h1>
           <p className="mt-1 text-sm text-brand-slate">
-            Add and manage institutional clients displayed on the public &ldquo;Our Clients&rdquo; page.
+            Upload client organization logos to Cloudinary. Active client logos glide automatically in the &ldquo;Our Clients&rdquo; strip on the homepage.
           </p>
         </div>
         <button type="button" onClick={openAdd} className="btn-primary">

@@ -31,6 +31,7 @@ import { AdminBrandsPage } from './pages/admin/AdminBrandsPage';
 import { AdminOrdersPage } from './pages/admin/AdminOrdersPage';
 import { AdminCustomersPage } from './pages/admin/AdminCustomersPage';
 import { AdminSettingsPage } from './pages/admin/AdminSettingsPage';
+import { AdminClientsPage } from './pages/admin/AdminClientsPage';
 import { AdminMediaNewsletterPage } from './pages/admin/AdminMediaNewsletterPage';
 import { AdminFaqsPage } from './pages/admin/AdminFaqsPage';
 import { AdminActivityLogsPage } from './pages/admin/AdminActivityLogsPage';
@@ -115,6 +116,7 @@ export const App: React.FC = () => {
                   <Route path="brands" element={<AdminBrandsPage />} />
                   <Route path="customers" element={<AdminCustomersPage />} />
                   <Route path="settings" element={<AdminSettingsPage />} />
+                  <Route path="clients" element={<AdminClientsPage />} />
                   <Route path="media" element={<AdminMediaNewsletterPage />} />
                   <Route path="faqs" element={<AdminFaqsPage />} />
                   <Route path="logs" element={<AdminActivityLogsPage />} />

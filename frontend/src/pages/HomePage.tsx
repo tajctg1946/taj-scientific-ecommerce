@@ -15,15 +15,11 @@ import {
   Microscope,
   Layers,
   Tag,
-  Package,
   Award,
   HeartHandshake,
 } from 'lucide-react';
-import api from '../services/api';
 import { useSite } from '../context/SiteContext';
-import type { Product } from '../types';
-import { ProductCard } from '../components/catalog/ProductCard';
-import { CategoryCardSkeleton, ProductCardSkeleton } from '../components/ui/Skeleton';
+import { CategoryCardSkeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ScrollFadeHeading, chunkByWords } from '../components/ui/ScrollFadeHeading';
 
@@ -41,13 +37,28 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 export const HomePage: React.FC = () => {
   const { settings, categories, brands, loading: siteLoading } = useSite();
-  const [featuredProducts, setFeaturedProducts] = useState<Product[]>([]);
-  const [latestProducts, setLatestProducts] = useState<Product[]>([]);
-  const [productsLoading, setProductsLoading] = useState(true);
   const [headlineIndex, setHeadlineIndex] = useState(0);
   const [atTop, setAtTop] = useState(true);
   const categoryTrackRef = useRef<HTMLDivElement | null>(null);
   const categoryPausedRef = useRef(false);
+
+  const activeClients = useMemo(
+    () => (settings.clients || []).filter((c) => c.isActive !== false),
+    [settings.clients]
+  );
+
+  // Repeat live items enough times so one half always fills widescreen monitors seamlessly
+  const clientStripHalf = useMemo(() => {
+    if (activeClients.length === 0) return [];
+    const repeatCount = Math.max(1, Math.ceil(8 / activeClients.length));
+    return Array.from({ length: repeatCount }).flatMap(() => activeClients);
+  }, [activeClients]);
+
+  const brandStripHalf = useMemo(() => {
+    if (brands.length === 0) return [];
+    const repeatCount = Math.max(1, Math.ceil(8 / brands.length));
+    return Array.from({ length: repeatCount }).flatMap(() => brands);
+  }, [brands]);
 
   // Smooth horizontal auto-scroll for real MongoDB categories (pauses on hover/touch)
   useEffect(() => {
@@ -111,34 +122,6 @@ export const HomePage: React.FC = () => {
     () => chunkByWords(heroHeadlines[headlineIndex] || heroHeadlines[0], 3),
     [heroHeadlines, headlineIndex]
   );
-
-  useEffect(() => {
-    let active = true;
-    const loadProducts = async () => {
-      setProductsLoading(true);
-      try {
-        const [featuredRes, latestRes] = await Promise.all([
-          api.get('/products', { params: { featured: 'true', limit: 8 } }),
-          api.get('/products', { params: { sort: 'newest', limit: 8 } }),
-        ]);
-        if (!active) return;
-        setFeaturedProducts(featuredRes.data?.products || []);
-        setLatestProducts(latestRes.data?.products || []);
-      } catch {
-        if (!active) return;
-        setFeaturedProducts([]);
-        setLatestProducts([]);
-      } finally {
-        if (active) setProductsLoading(false);
-      }
-    };
-    loadProducts();
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  const displayedProducts = featuredProducts.length > 0 ? featuredProducts : latestProducts;
 
   return (
     <div>
@@ -454,14 +437,92 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* D. Featured Products */}
+      {/* D. Our Clients Logo Strip (Plain White Background, Left-to-Right Motion) */}
       <section className="border-y border-brand-slate-light/70 bg-white py-14 lg:py-16">
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Medical &amp; Surgical Store</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Trusted Nationwide</p>
               <ScrollFadeHeading
-                text={featuredProducts.length > 0 ? 'Featured Equipment' : 'Latest Equipment'}
+                text="Our Clients"
+                atTop={atTop}
+                wordsPerChunk={1}
+                staggerDelay={0.32}
+                duration={0.65}
+                className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
+              />
+            </div>
+            <Link
+              to="/contact"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
+            >
+              Become a partner <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          {activeClients.length === 0 ? (
+            <div className="container-page">
+              <EmptyState
+                icon={<Building2 className="h-6 w-6" />}
+                title="Client Logos Managed via Admin Dashboard"
+                description="Client logos uploaded to Cloudinary from the administrator dashboard will glide across this plain white showcase automatically."
+              />
+            </div>
+          ) : (
+            <div className="marquee-wrap relative overflow-hidden bg-white py-6">
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white to-transparent sm:w-24"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white to-transparent sm:w-24"
+                aria-hidden="true"
+              />
+              <div className="animate-marquee-ltr items-center">
+                {[0, 1].map((dupIdx) => (
+                  <div
+                    key={dupIdx}
+                    aria-hidden={dupIdx === 1}
+                    className="flex shrink-0 items-center gap-14 pr-14 sm:gap-20 sm:pr-20"
+                  >
+                    {clientStripHalf.map((client, idx) => (
+                      <div
+                        key={`${client._id || client.name}-${dupIdx}-${idx}`}
+                        title={client.name}
+                        className="flex h-16 shrink-0 items-center justify-center bg-white sm:h-20"
+                      >
+                        {client.logoUrl ? (
+                          <img
+                            src={client.logoUrl}
+                            alt={client.name}
+                            loading="lazy"
+                            className="max-h-14 w-auto max-w-[190px] object-contain transition-transform duration-200 hover:scale-105 sm:max-h-16 sm:max-w-[220px]"
+                          />
+                        ) : (
+                          <span className="whitespace-nowrap font-heading text-lg font-bold tracking-tight text-brand-primary">
+                            {client.name}
+                          </span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* E. Our Brands Logo Strip (Plain White Background, Left-to-Right Motion) */}
+      <section className="border-b border-brand-slate-light/70 bg-white py-14 lg:py-16">
+        <div className="container-page">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Manufacturers &amp; Lines</p>
+              <ScrollFadeHeading
+                text="Our Brands"
                 atTop={atTop}
                 wordsPerChunk={1}
                 staggerDelay={0.32}
@@ -473,95 +534,63 @@ export const HomePage: React.FC = () => {
               to="/products"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
             >
-              Shop all products <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-
-          <div className="mt-8">
-            {productsLoading ? (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, idx) => (
-                  <ProductCardSkeleton key={idx} />
-                ))}
-              </div>
-            ) : displayedProducts.length === 0 ? (
-              <EmptyState
-                icon={<Package className="h-6 w-6" />}
-                title="No Published Products Yet"
-                description="Products added and published from the administrator dashboard will be listed here with live BDT pricing and stock availability."
-                action={
-                  <Link to="/contact" className="btn-primary">
-                    Contact Us for Product Enquiries
-                  </Link>
-                }
-              />
-            ) : (
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {displayedProducts.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* E. Brands Section */}
-      <section className="py-14">
-        <div className="container-page">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Manufacturers &amp; Lines</p>
-              <ScrollFadeHeading
-                text="Medical Equipment Brands"
-                atTop={atTop}
-                className="mt-1.5 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl"
-              />
-            </div>
-            <Link
-              to="/products"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-primary hover:text-brand-primary-dark"
-            >
               Filter by brand <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
 
-          <div className="mt-8">
-            {brands.length === 0 ? (
+        <div className="mt-8">
+          {brands.length === 0 ? (
+            <div className="container-page">
               <EmptyState
                 icon={<Tag className="h-6 w-6" />}
                 title="Brands Managed via Admin Dashboard"
-                description="Equipment brands and manufacturer logos added by the administrator will appear here and link directly to their products."
+                description="Equipment brand logos uploaded to Cloudinary from the administrator dashboard will glide across this showcase and link directly to their products."
               />
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-                {brands.map((brand) => (
-                  <Link
-                    key={brand._id}
-                    to={`/products?brand=${encodeURIComponent(brand.slug)}`}
-                    className="group card-surface flex flex-col items-center justify-center p-5 text-center transition-all hover:border-brand-primary/40 hover:shadow-card-hover"
+            </div>
+          ) : (
+            <div className="marquee-wrap relative overflow-hidden bg-white py-6">
+              <div
+                className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white to-transparent sm:w-24"
+                aria-hidden="true"
+              />
+              <div
+                className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white to-transparent sm:w-24"
+                aria-hidden="true"
+              />
+              <div className="animate-marquee-ltr items-center">
+                {[0, 1].map((dupIdx) => (
+                  <div
+                    key={dupIdx}
+                    aria-hidden={dupIdx === 1}
+                    className="flex shrink-0 items-center gap-14 pr-14 sm:gap-20 sm:pr-20"
                   >
-                    {brand.logo?.url ? (
-                      <img
-                        src={brand.logo.url}
-                        alt={brand.name}
-                        loading="lazy"
-                        className="h-12 w-full object-contain transition-transform group-hover:scale-105"
-                      />
-                    ) : (
-                      <span className="font-heading text-base font-bold text-brand-primary">{brand.name}</span>
-                    )}
-                    <span className="mt-2.5 text-xs font-semibold text-brand-charcoal group-hover:text-brand-primary">
-                      {brand.name}
-                    </span>
-                    <span className="mt-0.5 text-[11px] text-brand-slate">
-                      {brand.productCount ?? 0} item(s)
-                    </span>
-                  </Link>
+                    {brandStripHalf.map((brand, idx) => (
+                      <Link
+                        key={`${brand._id}-${dupIdx}-${idx}`}
+                        to={`/products?brand=${encodeURIComponent(brand.slug)}`}
+                        title={`View ${brand.name} products`}
+                        className="flex h-16 shrink-0 items-center justify-center bg-white sm:h-20"
+                      >
+                        {brand.logo?.url ? (
+                          <img
+                            src={brand.logo.url}
+                            alt={brand.name}
+                            loading="lazy"
+                            className="max-h-14 w-auto max-w-[190px] object-contain transition-transform duration-200 hover:scale-105 sm:max-h-16 sm:max-w-[220px]"
+                          />
+                        ) : (
+                          <span className="whitespace-nowrap font-heading text-lg font-bold tracking-tight text-brand-primary hover:text-brand-primary-dark">
+                            {brand.name}
+                          </span>
+                        )}
+                      </Link>
+                    ))}
+                  </div>
                 ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 

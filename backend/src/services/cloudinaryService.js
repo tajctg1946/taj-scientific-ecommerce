@@ -5,6 +5,7 @@ const FOLDER_MAP = {
   products: 'taj-scientific/products',
   categories: 'taj-scientific/categories',
   brands: 'taj-scientific/brands',
+  clients: 'taj-scientific/clients',
   receipts: 'taj-scientific/receipts',
   site: 'taj-scientific/site',
 };
