@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 
-interface InstrumentDef {
+export interface InstrumentDef {
   id: string;
   label: string;
   size: number;
@@ -11,7 +11,7 @@ const STROKE = '#996F2E';
 const STROKE_LIGHT = '#B98A3E';
 const FILL_SOFT = 'rgba(185, 138, 62, 0.14)';
 
-const INSTRUMENTS: InstrumentDef[] = [
+export const INSTRUMENTS: InstrumentDef[] = [
   {
     id: 'injection',
     label: 'Injection Syringe',

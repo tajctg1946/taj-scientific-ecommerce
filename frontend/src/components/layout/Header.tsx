@@ -17,6 +17,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
+import { SearchBarMedicalBackdrop } from './StaticMedicalDecorations';
 import { useSite } from '../../context/SiteContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -290,8 +291,9 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Prominent Search Bar Row */}
-      <div className="border-t border-brand-slate-light/70 bg-brand-surface/80 py-2.5">
-        <div className="container-page" ref={searchBoxRef}>
+      <div className="relative border-t border-brand-slate-light/70 bg-brand-surface/80 py-2.5">
+        <SearchBarMedicalBackdrop />
+        <div className="container-page relative z-10" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">
             <div className="flex overflow-hidden rounded-md border border-brand-slate-light bg-white shadow-sm focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15">
               <div className="flex items-center pl-3.5 text-brand-slate">
