@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SlidersHorizontal, X, ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { SlidersHorizontal, X, ChevronLeft, ChevronRight, ChevronDown, Search } from 'lucide-react';
 import api from '../services/api';
 import { useSite } from '../context/SiteContext';
 import type { PaginationMeta, Product } from '../types';
@@ -16,6 +17,7 @@ export const ProductsPage: React.FC = () => {
   const [pagination, setPagination] = useState<PaginationMeta>({ page: 1, limit: 12, total: 0, totalPages: 0 });
   const [loading, setLoading] = useState(true);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [categoryDropdownOpen, setCategoryDropdownOpen] = useState(false);
 
   const q = searchParams.get('q') || '';
   const category = searchParams.get('category') || '';
@@ -126,40 +128,72 @@ export const ProductsPage: React.FC = () => {
         </form>
       </div>
 
-      {/* Category Filter */}
+      {/* Category Filter Dropdown */}
       <div>
         <h3 className="text-xs font-bold uppercase tracking-wider text-brand-slate">Category</h3>
-        <div className="mt-2.5 space-y-1">
+        <div className="mt-2.5">
           <button
             type="button"
-            onClick={() => {
-              updateParam('category', '');
-              setMobileFiltersOpen(false);
-            }}
-            className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors ${
-              !category ? 'bg-brand-primary-tint font-semibold text-brand-primary' : 'text-brand-body hover:bg-brand-surface'
-            }`}
+            onClick={() => setCategoryDropdownOpen((prev) => !prev)}
+            aria-expanded={categoryDropdownOpen}
+            className="flex w-full items-center justify-between gap-2 rounded-md border border-brand-slate-light bg-brand-primary-tint/70 px-3 py-2 text-left text-sm font-semibold text-brand-primary transition-colors hover:border-brand-primary/50 hover:bg-brand-primary-tint"
           >
-            <span>All Categories</span>
-          </button>
-          {categories.map((cat) => (
-            <button
-              key={cat._id}
-              type="button"
-              onClick={() => {
-                updateParam('category', cat.slug);
-                setMobileFiltersOpen(false);
-              }}
-              className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors ${
-                category === cat.slug || category === cat._id
-                  ? 'bg-brand-primary-tint font-semibold text-brand-primary'
-                  : 'text-brand-body hover:bg-brand-surface'
+            <span className="truncate">{activeCategoryObj ? activeCategoryObj.name : 'All Categories'}</span>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 transition-transform duration-200 ${
+                categoryDropdownOpen ? 'rotate-180' : ''
               }`}
-            >
-              <span className="truncate">{cat.name}</span>
-              <span className="text-xs text-brand-slate">{cat.productCount ?? 0}</span>
-            </button>
-          ))}
+            />
+          </button>
+
+          <AnimatePresence initial={false}>
+            {categoryDropdownOpen && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <div className="mt-1.5 max-h-72 space-y-1 overflow-y-auto rounded-md border border-brand-slate-light/80 bg-white p-1.5 shadow-sm">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      updateParam('category', '');
+                      setCategoryDropdownOpen(false);
+                      setMobileFiltersOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors ${
+                      !category
+                        ? 'bg-brand-primary-tint font-semibold text-brand-primary'
+                        : 'text-brand-body hover:bg-brand-surface'
+                    }`}
+                  >
+                    <span>All Categories</span>
+                  </button>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat._id}
+                      type="button"
+                      onClick={() => {
+                        updateParam('category', cat.slug);
+                        setCategoryDropdownOpen(false);
+                        setMobileFiltersOpen(false);
+                      }}
+                      className={`flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-left text-sm transition-colors ${
+                        category === cat.slug || category === cat._id
+                          ? 'bg-brand-primary-tint font-semibold text-brand-primary'
+                          : 'text-brand-body hover:bg-brand-surface'
+                      }`}
+                    >
+                      <span className="truncate">{cat.name}</span>
+                      <span className="text-xs text-brand-slate">{cat.productCount ?? 0}</span>
+                    </button>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
