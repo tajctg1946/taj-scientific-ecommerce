@@ -382,18 +382,28 @@ export const ProductsPage: React.FC = () => {
       <div className="flex flex-col justify-between gap-4 border-b border-brand-slate-light pb-6 sm:flex-row sm:items-end">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-brand-gold">Product Catalogue</p>
-          <h1 className="mt-1 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
-            {activeCategoryObj
-              ? activeCategoryObj.name
-              : activeBrandObj
-              ? `${activeBrandObj.name} Equipment`
-              : q
-              ? `Search Results for "${q}"`
-              : 'All Medical & Scientific Equipment'}
-          </h1>
-          <p className="mt-1 text-sm text-brand-slate">
-            {loading ? 'Loading products...' : `${pagination.total} product(s) found`}
-          </p>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={`${category || 'all'}-${brand || 'all'}-${q || ''}`}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <h1 className="mt-1 font-heading text-2xl font-bold text-brand-charcoal sm:text-3xl">
+                {activeCategoryObj
+                  ? activeCategoryObj.name
+                  : activeBrandObj
+                  ? `${activeBrandObj.name} Equipment`
+                  : q
+                  ? `Search Results for "${q}"`
+                  : 'All Medical & Scientific Equipment'}
+              </h1>
+              <p className="mt-1 text-sm text-brand-slate">
+                {loading ? 'Loading products...' : `${pagination.total} product(s) found`}
+              </p>
+            </motion.div>
+          </AnimatePresence>
         </div>
 
         <div className="flex items-center gap-2.5">
@@ -493,55 +503,64 @@ export const ProductsPage: React.FC = () => {
                 <ProductCardSkeleton key={idx} />
               ))}
             </div>
-          ) : products.length === 0 ? (
-            <EmptyState
-              title="No Equipment Found"
-              description={
-                hasFilters
-                  ? 'No products matched your selected filters. Try adjusting or clearing your search criteria.'
-                  : 'No published products are currently listed in the catalogue.'
-              }
-              action={
-                hasFilters ? (
-                  <button type="button" onClick={clearAllFilters} className="btn-primary">
-                    Clear Filters
-                  </button>
-                ) : undefined
-              }
-            />
           ) : (
-            <>
-              <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                {products.map((product) => (
-                  <ProductCard key={product._id} product={product} />
-                ))}
-              </div>
+            <motion.div
+              key={`${category || 'all'}-${brand || 'all'}-${q || ''}-${availability || ''}-${sort}-${page}`}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {products.length === 0 ? (
+                <EmptyState
+                  title="No Equipment Found"
+                  description={
+                    hasFilters
+                      ? 'No products matched your selected filters. Try adjusting or clearing your search criteria.'
+                      : 'No published products are currently listed in the catalogue.'
+                  }
+                  action={
+                    hasFilters ? (
+                      <button type="button" onClick={clearAllFilters} className="btn-primary">
+                        Clear Filters
+                      </button>
+                    ) : undefined
+                  }
+                />
+              ) : (
+                <>
+                  <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                    {products.map((product) => (
+                      <ProductCard key={product._id} product={product} />
+                    ))}
+                  </div>
 
-              {/* Pagination */}
-              {pagination.totalPages > 1 && (
-                <div className="mt-8 flex items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    disabled={pagination.page <= 1}
-                    onClick={() => updateParam('page', String(pagination.page - 1))}
-                    className="btn-secondary px-3 py-2 text-xs"
-                  >
-                    <ChevronLeft className="h-4 w-4" /> Previous
-                  </button>
-                  <span className="px-3 text-sm font-medium text-brand-slate tabular-nums">
-                    Page {pagination.page} of {pagination.totalPages}
-                  </span>
-                  <button
-                    type="button"
-                    disabled={pagination.page >= pagination.totalPages}
-                    onClick={() => updateParam('page', String(pagination.page + 1))}
-                    className="btn-secondary px-3 py-2 text-xs"
-                  >
-                    Next <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
+                  {/* Pagination */}
+                  {pagination.totalPages > 1 && (
+                    <div className="mt-8 flex items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        disabled={pagination.page <= 1}
+                        onClick={() => updateParam('page', String(pagination.page - 1))}
+                        className="btn-secondary px-3 py-2 text-xs"
+                      >
+                        <ChevronLeft className="h-4 w-4" /> Previous
+                      </button>
+                      <span className="px-3 text-sm font-medium text-brand-slate tabular-nums">
+                        Page {pagination.page} of {pagination.totalPages}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={pagination.page >= pagination.totalPages}
+                        onClick={() => updateParam('page', String(pagination.page + 1))}
+                        className="btn-secondary px-3 py-2 text-xs"
+                      >
+                        Next <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
-            </>
+            </motion.div>
           )}
         </div>
       </div>

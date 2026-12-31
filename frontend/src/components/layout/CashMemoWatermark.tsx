@@ -1,4 +1,5 @@
 import React from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 
 const INK = '#1C6375';
 const INK_SOFT = '#4F6D78';
@@ -250,105 +251,160 @@ const CashMemoPatternSvg: React.FC<WatermarkSvgProps> = ({ patternId, scale = 1 
   );
 };
 
-/**
- * Clean white background with the Taj Scientific Cash Memo scientific watermark behind the Search Bar
- * (displayed only on /products when "All Categories" is active).
- */
-export const SearchBarCashMemoWatermark: React.FC = () => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-white select-none"
-  >
-    <CashMemoPatternSvg patternId="taj-cashmemo-search-pattern" scale={0.78} />
-  </div>
-);
+export interface ProductsBackdropState {
+  mode: 'none' | 'all' | 'category';
+  categoryKey?: string;
+  imageUrl?: string;
+  alt?: string;
+}
+
+const BACKDROP_TRANSITION = {
+  duration: 0.38,
+  ease: [0.22, 1, 0.36, 1] as const,
+};
 
 /**
- * Clean white outer side margins with the Taj Scientific Cash Memo scientific watermark
- * (displayed only on /products when "All Categories" is active; tiles seamlessly at any zoom level).
+ * Smoothly crossfading Search Bar backdrop:
+ * - "all": Cash Memo scientific line-art watermark on white
+ * - "category": Selected category's uploaded image on white
+ * - "none": Smooth fade out to clean white
  */
-export const PageSideCashMemoWatermarks: React.FC = () => {
-  const railStyle: React.CSSProperties = {
-    width: 'max(0px, calc((100% - 78rem) / 2))',
-  };
+export const ProductsSearchBackdrop: React.FC<ProductsBackdropState> = ({
+  mode,
+  categoryKey = '',
+  imageUrl = '',
+  alt = '',
+}) => {
+  const activeKey =
+    mode === 'all'
+      ? 'search-all-categories'
+      : mode === 'category' && imageUrl
+      ? `search-cat-${categoryKey || imageUrl}`
+      : null;
 
   return (
-    <>
-      <div
-        aria-hidden="true"
-        style={railStyle}
-        className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
-      >
-        <CashMemoPatternSvg patternId="taj-cashmemo-left-pattern" scale={0.92} />
-      </div>
-      <div
-        aria-hidden="true"
-        style={railStyle}
-        className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
-      >
-        <CashMemoPatternSvg patternId="taj-cashmemo-right-pattern" scale={0.92} />
-      </div>
-    </>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-white select-none"
+    >
+      <AnimatePresence initial={false}>
+        {activeKey && (
+          <motion.div
+            key={activeKey}
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.01 }}
+            transition={BACKDROP_TRANSITION}
+            className="absolute inset-0 will-change-transform"
+          >
+            {mode === 'all' ? (
+              <CashMemoPatternSvg patternId="taj-cashmemo-search-pattern" scale={0.78} />
+            ) : (
+              <>
+                <img
+                  src={imageUrl}
+                  alt={alt}
+                  className="h-full w-full object-cover object-center opacity-50"
+                />
+                <div className="absolute inset-0 bg-white/25" />
+              </>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
 };
 
-interface CategoryBackdropProps {
-  imageUrl: string;
-  alt: string;
-}
-
 /**
- * Fills behind the Search Bar with the selected category's uploaded image
- * when viewing an individual category on /products.
+ * Smoothly crossfading Left & Right outer side margin backdrops on /products:
+ * - "all": Cash Memo scientific line-art watermark on white
+ * - "category": Selected category's uploaded image with soft inner white fade
+ * - "none": Smooth fade out to clean white
  */
-export const SearchBarCategoryBackdrop: React.FC<CategoryBackdropProps> = ({ imageUrl, alt }) => (
-  <div
-    aria-hidden="true"
-    className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-white select-none"
-  >
-    <img
-      src={imageUrl}
-      alt={alt}
-      className="h-full w-full object-cover object-center opacity-50"
-    />
-    <div className="absolute inset-0 bg-white/25" />
-  </div>
-);
-
-/**
- * Fills the left and right outer page margins on /products with the selected category's
- * uploaded image, softly fading toward the white central catalogue area.
- */
-export const PageSideCategoryBackdrops: React.FC<CategoryBackdropProps> = ({ imageUrl, alt }) => {
+export const ProductsSideBackdrops: React.FC<ProductsBackdropState> = ({
+  mode,
+  categoryKey = '',
+  imageUrl = '',
+  alt = '',
+}) => {
   const railStyle: React.CSSProperties = {
     width: 'max(0px, calc((100% - 78rem) / 2))',
   };
 
+  const activeKey =
+    mode === 'all'
+      ? 'side-all-categories'
+      : mode === 'category' && imageUrl
+      ? `side-cat-${categoryKey || imageUrl}`
+      : null;
+
   return (
     <>
+      {/* Left Outer Margin */}
       <div
         aria-hidden="true"
         style={railStyle}
         className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
       >
-        <img
-          src={imageUrl}
-          alt={alt}
-          className="h-full w-full object-cover object-center opacity-45"
-        />
-        <div className="absolute inset-0 bg-gradient-to-l from-white via-white/15 to-transparent" />
+        <AnimatePresence initial={false}>
+          {activeKey && (
+            <motion.div
+              key={`left-${activeKey}`}
+              initial={{ opacity: 0, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={BACKDROP_TRANSITION}
+              className="absolute inset-0 will-change-transform"
+            >
+              {mode === 'all' ? (
+                <CashMemoPatternSvg patternId="taj-cashmemo-left-pattern" scale={0.92} />
+              ) : (
+                <>
+                  <img
+                    src={imageUrl}
+                    alt={alt}
+                    className="h-full w-full object-cover object-center opacity-45"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-l from-white via-white/15 to-transparent" />
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+
+      {/* Right Outer Margin */}
       <div
         aria-hidden="true"
         style={railStyle}
         className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
       >
-        <img
-          src={imageUrl}
-          alt={alt}
-          className="h-full w-full object-cover object-center opacity-45"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/15 to-transparent" />
+        <AnimatePresence initial={false}>
+          {activeKey && (
+            <motion.div
+              key={`right-${activeKey}`}
+              initial={{ opacity: 0, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={BACKDROP_TRANSITION}
+              className="absolute inset-0 will-change-transform"
+            >
+              {mode === 'all' ? (
+                <CashMemoPatternSvg patternId="taj-cashmemo-right-pattern" scale={0.92} />
+              ) : (
+                <>
+                  <img
+                    src={imageUrl}
+                    alt={alt}
+                    className="h-full w-full object-cover object-center opacity-45"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-white via-white/15 to-transparent" />
+                </>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </>
   );

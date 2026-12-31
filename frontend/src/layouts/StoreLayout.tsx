@@ -4,10 +4,7 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CartDrawer } from '../components/layout/CartDrawer';
 import { FloatingChatWidget } from '../components/chat/FloatingChatWidget';
-import {
-  PageSideCashMemoWatermarks,
-  PageSideCategoryBackdrops,
-} from '../components/layout/CashMemoWatermark';
+import { ProductsSideBackdrops } from '../components/layout/CashMemoWatermark';
 import { useSite } from '../context/SiteContext';
 
 export const StoreLayout: React.FC = () => {
@@ -25,14 +22,18 @@ export const StoreLayout: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-white">
       <Header />
       <main className="relative flex-1 overflow-x-clip">
-        {isAllCategoriesProductsPage ? (
-          <PageSideCashMemoWatermarks />
-        ) : isProductsPage && activeCategoryImage ? (
-          <PageSideCategoryBackdrops
-            imageUrl={activeCategoryImage}
-            alt={activeCategory?.name || 'Category background'}
-          />
-        ) : null}
+        <ProductsSideBackdrops
+          mode={
+            isAllCategoriesProductsPage
+              ? 'all'
+              : isProductsPage && activeCategoryImage
+              ? 'category'
+              : 'none'
+          }
+          categoryKey={activeCategory?.slug || selectedCategoryParam}
+          imageUrl={activeCategoryImage}
+          alt={activeCategory?.name || 'Category background'}
+        />
         <Outlet />
       </main>
       <Footer />

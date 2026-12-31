@@ -13,10 +13,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
-import {
-  SearchBarCashMemoWatermark,
-  SearchBarCategoryBackdrop,
-} from './CashMemoWatermark';
+import { ProductsSearchBackdrop } from './CashMemoWatermark';
 import {
   PredictiveSearchDropdown,
   useSearchPredictions,
@@ -52,8 +49,30 @@ export const Header: React.FC = () => {
   const { suggestions, searching } = useSearchPredictions(searchTerm);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const categoryBarRef = useRef<HTMLDivElement | null>(null);
+  const categoryItemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const catDragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
   const [isCategoryDragging, setIsCategoryDragging] = useState(false);
+
+  // Smoothly scroll the active category link into view inside the horizontal bar (horizontal only)
+  useEffect(() => {
+    if (!isProductsPage) return;
+    const container = categoryBarRef.current;
+    const activeKey = isAllCategoriesProductsPage ? '__all__' : selectedCategoryParam;
+    const target = categoryItemRefs.current[activeKey];
+    if (!container || !target) return;
+
+    const targetLeft = target.offsetLeft;
+    const targetRight = targetLeft + target.offsetWidth;
+    const viewLeft = container.scrollLeft;
+    const viewRight = viewLeft + container.clientWidth;
+    const pad = 24;
+
+    if (targetLeft < viewLeft + pad) {
+      container.scrollTo({ left: Math.max(0, targetLeft - pad), behavior: 'smooth' });
+    } else if (targetRight > viewRight - pad) {
+      container.scrollTo({ left: targetRight - container.clientWidth + pad, behavior: 'smooth' });
+    }
+  }, [isProductsPage, isAllCategoriesProductsPage, selectedCategoryParam]);
 
   const handleCategoryMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -314,14 +333,18 @@ export const Header: React.FC = () => {
 
       {/* Prominent Search Bar Row */}
       <div className="relative border-t border-brand-slate-light/70 bg-white py-2.5">
-        {isAllCategoriesProductsPage ? (
-          <SearchBarCashMemoWatermark />
-        ) : isProductsPage && activeCategoryImage ? (
-          <SearchBarCategoryBackdrop
-            imageUrl={activeCategoryImage}
-            alt={activeCategory?.name || 'Category background'}
-          />
-        ) : null}
+        <ProductsSearchBackdrop
+          mode={
+            isAllCategoriesProductsPage
+              ? 'all'
+              : isProductsPage && activeCategoryImage
+              ? 'category'
+              : 'none'
+          }
+          categoryKey={activeCategory?.slug || selectedCategoryParam}
+          imageUrl={activeCategoryImage}
+          alt={activeCategory?.name || 'Category background'}
+        />
         <div className="container-page relative z-10" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">
             <div className="flex overflow-hidden rounded-md border border-brand-slate-light bg-white shadow-sm focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15">
@@ -404,14 +427,24 @@ export const Header: React.FC = () => {
             >
               <Link
                 to="/products"
+                ref={(el) => {
+                  categoryItemRefs.current['__all__'] = el;
+                }}
                 draggable={false}
-                className={`shrink-0 px-2.5 py-1 text-sm leading-tight transition-colors ${
+                className={`relative shrink-0 px-2.5 pb-1.5 pt-1 text-sm leading-tight transition-colors duration-200 ${
                   isAllCategoriesProductsPage
                     ? 'font-semibold text-brand-primary'
                     : 'font-medium text-brand-body hover:text-brand-primary'
                 } ${isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
               >
                 All Equipment
+                {isAllCategoriesProductsPage && (
+                  <motion.span
+                    layoutId="active-category-underline"
+                    transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
+                    className="pointer-events-none absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-brand-primary"
+                  />
+                )}
               </Link>
               {categories.map((cat) => {
                 const isCatActive =
@@ -420,15 +453,26 @@ export const Header: React.FC = () => {
                 return (
                   <Link
                     key={cat._id}
+                    ref={(el) => {
+                      categoryItemRefs.current[cat.slug] = el;
+                      categoryItemRefs.current[cat._id] = el;
+                    }}
                     to={`/products?category=${encodeURIComponent(cat.slug)}`}
                     draggable={false}
-                    className={`shrink-0 px-2.5 py-1 text-sm leading-tight transition-colors ${
+                    className={`relative shrink-0 px-2.5 pb-1.5 pt-1 text-sm leading-tight transition-colors duration-200 ${
                       isCatActive
                         ? 'font-semibold text-brand-primary'
                         : 'font-medium text-brand-body hover:text-brand-primary'
                     } ${isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
                   >
                     {cat.name}
+                    {isCatActive && (
+                      <motion.span
+                        layoutId="active-category-underline"
+                        transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
+                        className="pointer-events-none absolute bottom-0 left-2.5 right-2.5 h-[2px] rounded-full bg-brand-primary"
+                      />
+                    )}
                   </Link>
                 );
               })}
