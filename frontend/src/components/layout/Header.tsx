@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Search,
@@ -17,7 +17,6 @@ import {
   Layers,
 } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
-import { SearchBarMedicalBackdrop } from './StaticMedicalDecorations';
 import { useSite } from '../../context/SiteContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
@@ -44,8 +43,6 @@ export const Header: React.FC = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cart, setDrawerOpen } = useCart();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
-  const isProductsPage = pathname === '/products';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [topBannerVisible, setTopBannerVisible] = useState(true);
@@ -347,13 +344,8 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Prominent Search Bar Row */}
-      <div
-        className={`relative border-t border-brand-slate-light/70 py-2.5 ${
-          isProductsPage ? 'bg-white' : 'bg-brand-surface/80'
-        }`}
-      >
-        {isProductsPage && <SearchBarMedicalBackdrop />}
-        <div className="container-page relative z-10" ref={searchBoxRef}>
+      <div className="border-t border-brand-slate-light/70 bg-white py-2.5">
+        <div className="container-page" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">
             <div className="flex overflow-hidden rounded-md border border-brand-slate-light bg-white shadow-sm focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15">
               <div className="flex items-center pl-3.5 text-brand-slate">
