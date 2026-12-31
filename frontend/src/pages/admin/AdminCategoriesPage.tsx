@@ -1,5 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Edit3, Trash2, ArrowUp, ArrowDown, Upload, Loader2, X, Layers } from 'lucide-react';
+import {
+  Plus,
+  Edit3,
+  Trash2,
+  ArrowUp,
+  ArrowDown,
+  Upload,
+  Loader2,
+  X,
+  Layers,
+  ImagePlus,
+} from 'lucide-react';
 import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useSite } from '../../context/SiteContext';
@@ -16,6 +27,7 @@ export const AdminCategoriesPage: React.FC = () => {
   const [subcatInput, setSubcatInput] = useState('');
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [rowUploadingId, setRowUploadingId] = useState<string | null>(null);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -49,8 +61,81 @@ export const AdminCategoriesPage: React.FC = () => {
     }
   };
 
+  // Direct one-click image upload & save straight from the category table row
+  const handleQuickRowImageUpload = async (
+    cat: Category,
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setRowUploadingId(cat._id);
+    try {
+      const fd = new FormData();
+      fd.append('image', file);
+      const { data } = await api.post('/admin/upload/single?folder=categories', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const img = data.images?.[0];
+      if (!img?.url) {
+        throw new Error('Upload succeeded but no image URL was returned.');
+      }
+
+      const payload = {
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description || '',
+        image: { url: img.url, publicId: img.publicId || '' },
+        subcategories: cat.subcategories || [],
+        displayOrder: Number(cat.displayOrder || 0),
+        isActive: cat.isActive ?? true,
+      };
+      await api.patch(`/admin/categories/${cat._id}`, payload);
+      setCategories((prev) =>
+        prev.map((c) =>
+          c._id === cat._id ? { ...c, image: { url: img.url, publicId: img.publicId || '' } } : c
+        )
+      );
+      toast.success(`Image saved for "${cat.name}".`);
+      await refreshSiteData();
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Category image upload failed.'));
+    } finally {
+      setRowUploadingId(null);
+    }
+  };
+
+  const handleQuickRemoveRowImage = async (cat: Category) => {
+    if (!cat.image?.url) return;
+    if (!window.confirm(`Remove image from "${cat.name}"?`)) return;
+    setRowUploadingId(cat._id);
+    try {
+      const payload = {
+        name: cat.name,
+        slug: cat.slug,
+        description: cat.description || '',
+        image: { url: '', publicId: '' },
+        subcategories: cat.subcategories || [],
+        displayOrder: Number(cat.displayOrder || 0),
+        isActive: cat.isActive ?? true,
+      };
+      await api.patch(`/admin/categories/${cat._id}`, payload);
+      setCategories((prev) =>
+        prev.map((c) => (c._id === cat._id ? { ...c, image: { url: '', publicId: '' } } : c))
+      );
+      toast.info(`Image removed from "${cat.name}".`);
+      await refreshSiteData();
+    } catch (err) {
+      toast.error(extractErrorMessage(err));
+    } finally {
+      setRowUploadingId(null);
+    }
+  };
+
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file || !editing) return;
     setUploading(true);
     try {
@@ -61,8 +146,8 @@ export const AdminCategoriesPage: React.FC = () => {
       });
       const img = data.images?.[0];
       if (img) {
-        setEditing({ ...editing, image: { url: img.url, publicId: img.publicId } });
-        toast.success('Category image uploaded.');
+        setEditing({ ...editing, image: { url: img.url, publicId: img.publicId || '' } });
+        toast.success('Category image uploaded. Click Save Category to apply.');
       }
     } catch (err) {
       toast.error(extractErrorMessage(err, 'Image upload failed.'));
@@ -80,7 +165,10 @@ export const AdminCategoriesPage: React.FC = () => {
         name: editing.name,
         slug: editing.slug || undefined,
         description: editing.description || '',
-        image: editing.image || { url: '', publicId: '' },
+        image: {
+          url: editing.image?.url || '',
+          publicId: editing.image?.publicId || '',
+        },
         subcategories: subcatInput
           .split(',')
           .map((s) => s.trim())
@@ -139,7 +227,7 @@ export const AdminCategoriesPage: React.FC = () => {
         <div>
           <h1 className="font-heading text-2xl font-bold text-brand-charcoal">Category Management</h1>
           <p className="mt-1 text-sm text-brand-slate">
-            Create, reorder, and toggle product categories. Updates reflect automatically in the homepage and navigation bar.
+            Create, upload images, reorder, and toggle product categories. Updates reflect automatically in the homepage &ldquo;Browse by Category&rdquo; section and navigation bar.
           </p>
         </div>
         <button type="button" onClick={() => openModal()} className="btn-primary">
@@ -154,7 +242,9 @@ export const AdminCategoriesPage: React.FC = () => {
           <div className="p-10 text-center">
             <Layers className="mx-auto h-9 w-9 text-brand-slate/60" />
             <p className="mt-2 font-heading text-base font-semibold">No categories created yet</p>
-            <p className="mt-1 text-xs text-brand-slate">Add categories such as Laboratory Equipment or Surgical Instruments.</p>
+            <p className="mt-1 text-xs text-brand-slate">
+              Add categories such as Medical Equipment or Surgical Instruments.
+            </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -162,6 +252,7 @@ export const AdminCategoriesPage: React.FC = () => {
               <thead className="border-b border-brand-slate-light bg-brand-surface text-brand-slate">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Order</th>
+                  <th className="px-4 py-3 font-semibold">Category Image</th>
                   <th className="px-4 py-3 font-semibold">Category</th>
                   <th className="px-4 py-3 font-semibold">Products</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
@@ -169,75 +260,130 @@ export const AdminCategoriesPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-brand-slate-light/60">
-                {categories.map((cat, idx) => (
-                  <tr key={cat._id} className="hover:bg-brand-surface/50">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
-                        <button
-                          type="button"
-                          disabled={idx === 0}
-                          onClick={() => moveOrder(idx, -1)}
-                          className="rounded border border-brand-slate-light p-1 hover:bg-white disabled:opacity-30"
-                        >
-                          <ArrowUp className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          disabled={idx === categories.length - 1}
-                          onClick={() => moveOrder(idx, 1)}
-                          className="rounded border border-brand-slate-light p-1 hover:bg-white disabled:opacity-30"
-                        >
-                          <ArrowDown className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded border border-brand-slate-light bg-brand-surface">
-                          {cat.image?.url ? (
-                            <img src={cat.image.url} alt={cat.name} className="h-full w-full object-cover" />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center text-brand-slate/40">
-                              <Layers className="h-4 w-4" />
-                            </div>
-                          )}
+                {categories.map((cat, idx) => {
+                  const isRowUploading = rowUploadingId === cat._id;
+                  return (
+                    <tr key={cat._id} className="hover:bg-brand-surface/50">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveOrder(idx, -1)}
+                            aria-label="Move up"
+                            className="rounded border border-brand-slate-light p-1 hover:bg-white disabled:opacity-30"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === categories.length - 1}
+                            onClick={() => moveOrder(idx, 1)}
+                            aria-label="Move down"
+                            className="rounded border border-brand-slate-light p-1 hover:bg-white disabled:opacity-30"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </button>
                         </div>
-                        <div>
-                          <p className="font-semibold text-brand-charcoal">{cat.name}</p>
-                          <p className="font-mono text-[11px] text-brand-slate">/{cat.slug}</p>
+                      </td>
+
+                      {/* Dedicated One-Click Category Image Cell */}
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2.5">
+                          <div className="relative h-12 w-20 shrink-0 overflow-hidden rounded-md border border-brand-slate-light bg-brand-primary-tint/50">
+                            {cat.image?.url ? (
+                              <img
+                                src={cat.image.url}
+                                alt={cat.name}
+                                className="h-full w-full object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-brand-primary/40">
+                                <Layers className="h-5 w-5" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <label
+                              className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                                isRowUploading
+                                  ? 'pointer-events-none border-brand-slate-light bg-brand-surface text-brand-slate'
+                                  : cat.image?.url
+                                  ? 'border-brand-slate-light bg-white text-brand-charcoal hover:border-brand-primary hover:text-brand-primary'
+                                  : 'border-brand-primary/40 bg-brand-primary-tint text-brand-primary hover:bg-brand-primary hover:text-white'
+                              }`}
+                            >
+                              {isRowUploading ? (
+                                <>
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                  <span>Uploading...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <ImagePlus className="h-3.5 w-3.5" />
+                                  <span>{cat.image?.url ? 'Change Image' : 'Add Image'}</span>
+                                </>
+                              )}
+                              <input
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                disabled={isRowUploading}
+                                onChange={(e) => handleQuickRowImageUpload(cat, e)}
+                                className="hidden"
+                              />
+                            </label>
+                            {cat.image?.url && !isRowUploading && (
+                              <button
+                                type="button"
+                                onClick={() => handleQuickRemoveRowImage(cat)}
+                                title="Remove category image"
+                                aria-label={`Remove image for ${cat.name}`}
+                                className="rounded-md border border-red-200 p-1.5 text-red-500 transition-colors hover:bg-red-50"
+                              >
+                                <X className="h-3.5 w-3.5" />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 font-semibold tabular-nums">{cat.productCount ?? 0}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
-                          cat.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {cat.isActive ? 'Active' : 'Disabled'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => openModal(cat)}
-                          className="rounded border border-brand-slate-light p-1.5 hover:bg-brand-primary-tint hover:text-brand-primary"
+                      </td>
+
+                      <td className="px-4 py-3">
+                        <p className="font-semibold text-brand-charcoal">{cat.name}</p>
+                        <p className="font-mono text-[11px] text-brand-slate">/{cat.slug}</p>
+                      </td>
+                      <td className="px-4 py-3 font-semibold tabular-nums">{cat.productCount ?? 0}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
+                            cat.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-600'
+                          }`}
                         >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(cat)}
-                          className="rounded border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {cat.isActive ? 'Active' : 'Disabled'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openModal(cat)}
+                            title="Edit category details"
+                            className="inline-flex items-center gap-1 rounded border border-brand-slate-light px-2 py-1.5 text-[11px] font-medium hover:bg-brand-primary-tint hover:text-brand-primary"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(cat)}
+                            title="Delete category"
+                            className="rounded border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -246,12 +392,15 @@ export const AdminCategoriesPage: React.FC = () => {
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-charcoal/55 p-4">
-          <form onSubmit={handleSave} className="w-full max-w-lg space-y-4 rounded-lg bg-white p-6 shadow-2xl">
+          <form
+            onSubmit={handleSave}
+            className="max-h-[92vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-lg bg-white p-6 shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-brand-slate-light pb-3">
               <h2 className="font-heading text-lg font-bold">
                 {editing._id ? 'Edit Category' : 'Add Category'}
               </h2>
-              <button type="button" onClick={() => setEditing(null)}>
+              <button type="button" onClick={() => setEditing(null)} aria-label="Close modal">
                 <X className="h-5 w-5 text-brand-slate" />
               </button>
             </div>
@@ -263,7 +412,7 @@ export const AdminCategoriesPage: React.FC = () => {
                 required
                 value={editing.name || ''}
                 onChange={(e) => setEditing({ ...editing, name: e.target.value })}
-                placeholder="e.g., Laboratory Equipment"
+                placeholder="e.g., Medical Equipment"
                 className="input-field"
               />
             </div>
@@ -289,25 +438,59 @@ export const AdminCategoriesPage: React.FC = () => {
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-xs font-semibold">Category Image</label>
-              <div className="flex items-center gap-3">
+            <div className="space-y-2.5 rounded-lg border border-brand-slate-light/80 bg-brand-surface/50 p-3.5">
+              <div className="flex items-center justify-between">
+                <label className="block text-xs font-semibold text-brand-charcoal">
+                  Category Image (Homepage &amp; Catalogue Card)
+                </label>
+                {editing.image?.url && (
+                  <button
+                    type="button"
+                    onClick={() => setEditing({ ...editing, image: { url: '', publicId: '' } })}
+                    className="text-[11px] font-semibold text-red-600 hover:underline"
+                  >
+                    Remove Image
+                  </button>
+                )}
+              </div>
+
+              {editing.image?.url ? (
+                <div className="overflow-hidden rounded-md border border-brand-slate-light bg-white">
+                  <img
+                    src={editing.image.url}
+                    alt={editing.name || 'Category preview'}
+                    className="h-36 w-full object-cover"
+                  />
+                </div>
+              ) : (
+                <div className="flex h-28 flex-col items-center justify-center rounded-md border border-dashed border-brand-slate-light bg-white text-center text-xs text-brand-slate">
+                  <ImagePlus className="h-6 w-6 text-brand-primary/50" />
+                  <p className="mt-1">No category image uploaded yet (JPEG, PNG, or WebP)</p>
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2.5">
                 <label className="btn-secondary cursor-pointer py-2 text-xs">
                   {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-                  <span>{uploading ? 'Uploading...' : 'Upload to Cloudinary'}</span>
-                  <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleUploadImage} className="hidden" />
+                  <span>{uploading ? 'Uploading...' : editing.image?.url ? 'Replace Image' : 'Upload Image'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    disabled={uploading}
+                    onChange={handleUploadImage}
+                    className="hidden"
+                  />
                 </label>
                 <input
                   type="url"
                   value={editing.image?.url || ''}
-                  onChange={(e) => setEditing({ ...editing, image: { url: e.target.value } })}
+                  onChange={(e) =>
+                    setEditing({ ...editing, image: { url: e.target.value, publicId: '' } })
+                  }
                   placeholder="Or paste image URL"
-                  className="input-field py-2 text-xs"
+                  className="input-field min-w-[180px] flex-1 bg-white py-2 text-xs"
                 />
               </div>
-              {editing.image?.url && (
-                <img src={editing.image.url} alt="" className="h-20 w-32 rounded border object-cover" />
-              )}
             </div>
 
             <div className="grid grid-cols-2 gap-4">
@@ -337,7 +520,7 @@ export const AdminCategoriesPage: React.FC = () => {
               <button type="button" onClick={() => setEditing(null)} className="btn-secondary">
                 Cancel
               </button>
-              <button type="submit" disabled={saving} className="btn-primary">
+              <button type="submit" disabled={saving || uploading} className="btn-primary">
                 {saving ? 'Saving...' : 'Save Category'}
               </button>
             </div>

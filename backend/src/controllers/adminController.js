@@ -296,12 +296,18 @@ export const adminUpdateCategory = asyncHandler(async (req, res) => {
   const category = await Category.findById(req.params.id);
   if (!category) throw new AppError('Category not found.', 404);
 
+  const previousPublicId = category.image?.publicId || '';
   const data = { ...req.body };
   if (data.slug && data.slug !== category.slug) {
     data.slug = await generateUniqueSlug(Category, data.slug, category._id);
   }
   Object.assign(category, data);
   await category.save();
+
+  const nextPublicId = category.image?.publicId || '';
+  if (previousPublicId && previousPublicId !== nextPublicId) {
+    await deleteFromCloudinary(previousPublicId);
+  }
 
   await logAdminActivity(req, {
     action: 'UPDATE_CATEGORY',
