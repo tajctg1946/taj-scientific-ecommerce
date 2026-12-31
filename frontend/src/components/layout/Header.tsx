@@ -405,24 +405,33 @@ export const Header: React.FC = () => {
               <Link
                 to="/products"
                 draggable={false}
-                className={`shrink-0 rounded px-2.5 py-1 text-sm font-semibold leading-tight text-brand-primary hover:bg-brand-primary-tint ${
-                  isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'
-                }`}
+                className={`shrink-0 rounded px-2.5 py-1 text-sm leading-tight transition-colors ${
+                  isAllCategoriesProductsPage
+                    ? 'bg-brand-primary-tint font-semibold text-brand-primary'
+                    : 'font-medium text-brand-body hover:bg-brand-primary-tint hover:text-brand-primary'
+                } ${isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
               >
                 All Equipment
               </Link>
-              {categories.map((cat) => (
-                <Link
-                  key={cat._id}
-                  to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                  draggable={false}
-                  className={`shrink-0 rounded px-2.5 py-1 text-sm font-medium leading-tight text-brand-body transition-colors hover:bg-brand-primary-tint hover:text-brand-primary ${
-                    isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              ))}
+              {categories.map((cat) => {
+                const isCatActive =
+                  isProductsPage &&
+                  (selectedCategoryParam === cat.slug || selectedCategoryParam === cat._id);
+                return (
+                  <Link
+                    key={cat._id}
+                    to={`/products?category=${encodeURIComponent(cat.slug)}`}
+                    draggable={false}
+                    className={`shrink-0 rounded px-2.5 py-1 text-sm leading-tight transition-colors ${
+                      isCatActive
+                        ? 'bg-brand-primary-tint font-semibold text-brand-primary'
+                        : 'font-medium text-brand-body hover:bg-brand-primary-tint hover:text-brand-primary'
+                    } ${isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+                  >
+                    {cat.name}
+                  </Link>
+                );
+              })}
             </div>
           </div>
         </div>
