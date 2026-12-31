@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, Layers, Package, Search, Tag } from 'lucide-react';
+import { ChevronRight, Package, Search } from 'lucide-react';
 import api from '../../services/api';
 import { useSite } from '../../context/SiteContext';
 import { formatBDT, getEffectivePrice, getPrimaryImage } from '../../utils/format';
@@ -46,8 +46,8 @@ export const HighlightMatch: React.FC<{ text: string; query: string; onGold?: bo
             key={idx}
             className={
               onGold
-                ? 'rounded-sm bg-brand-gold/25 px-0.5 font-bold text-brand-gold-dark group-hover:bg-white/25 group-hover:text-white'
-                : 'rounded-sm bg-brand-gold-tint px-0.5 font-bold text-brand-gold-dark'
+                ? 'rounded-sm bg-[#C89D47]/45 px-0.5 font-extrabold text-[#573A0E] group-hover:bg-white/25 group-hover:text-white'
+                : 'rounded-sm bg-[#E8D29F]/70 px-0.5 font-bold text-[#6E4C17]'
             }
           >
             {part}
@@ -234,9 +234,8 @@ export const PredictiveSearchDropdown: React.FC<PredictiveSearchDropdownProps> =
                         key={cat._id}
                         type="button"
                         onClick={() => onSelectCategory(cat.slug, cat.name)}
-                        className="group inline-flex items-center gap-1.5 rounded-md border border-brand-gold/80 bg-brand-gold-tint px-2.5 py-1 text-left text-xs font-medium text-brand-gold-dark transition-colors hover:border-brand-gold-dark hover:bg-brand-gold hover:text-white"
+                        className="group inline-flex items-center rounded-md bg-[#EAD8AE] px-3 py-1.5 text-left text-xs font-semibold text-[#6B4A16] transition-colors hover:bg-brand-gold hover:text-white"
                       >
-                        <Layers className="h-3 w-3 shrink-0 text-brand-gold-dark transition-colors group-hover:text-white" />
                         <span>
                           <HighlightMatch text={cat.name} query={trimmed} onGold />
                         </span>
@@ -258,9 +257,8 @@ export const PredictiveSearchDropdown: React.FC<PredictiveSearchDropdownProps> =
                         key={b._id}
                         type="button"
                         onClick={() => onSelectBrand(b.slug, b.name)}
-                        className="group inline-flex items-center gap-1.5 rounded-md border border-brand-gold/80 bg-brand-gold-tint px-2.5 py-1 text-left text-xs font-medium text-brand-gold-dark transition-colors hover:border-brand-gold-dark hover:bg-brand-gold hover:text-white"
+                        className="group inline-flex items-center rounded-md bg-[#EAD8AE] px-3 py-1.5 text-left text-xs font-semibold text-[#6B4A16] transition-colors hover:bg-brand-gold hover:text-white"
                       >
-                        <Tag className="h-3 w-3 shrink-0 text-brand-gold-dark transition-colors group-hover:text-white" />
                         <span>
                           <HighlightMatch text={b.name} query={trimmed} onGold />
                         </span>
