@@ -20,6 +20,7 @@ import {
 import { useSite } from '../../context/SiteContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
+import { splitPhoneNumbers, toTelHref } from '../../utils/format';
 
 export const Header: React.FC = () => {
   const { settings, categories } = useSite();
@@ -175,13 +176,17 @@ export const Header: React.FC = () => {
       >
         <div className="container-page flex flex-wrap items-center justify-between gap-2 py-2.5">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
-            <a
-              href={`tel:${settings.company.phone}`}
-              className="inline-flex items-center gap-1.5 transition-colors hover:text-white"
-            >
-              <Phone className="h-3.5 w-3.5 text-brand-gold" />
-              <span>{settings.company.phone}</span>
-            </a>
+            <div className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+              <Phone className="h-3.5 w-3.5 shrink-0 text-brand-gold" />
+              {splitPhoneNumbers(settings.company.phone).map((num, idx, arr) => (
+                <React.Fragment key={num}>
+                  <a href={toTelHref(num)} className="whitespace-nowrap transition-colors hover:text-white">
+                    {num}
+                  </a>
+                  {idx < arr.length - 1 && <span className="text-white/60">,</span>}
+                </React.Fragment>
+              ))}
+            </div>
             <a
               href={`mailto:${settings.company.email}`}
               className="inline-flex items-center gap-1.5 transition-colors hover:text-white"

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock, Facebook, Instagram, Linkedin, Youtube, MessageCircle } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
 import { useSite } from '../../context/SiteContext';
+import { splitPhoneNumbers, toTelHref } from '../../utils/format';
 
 export const Footer: React.FC = () => {
   const { settings } = useSite();
@@ -56,9 +57,16 @@ export const Footer: React.FC = () => {
             <ul className="mt-4 space-y-3 text-sm text-white/80">
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold" />
-                <a href={`tel:${company.phone}`} className="hover:text-white">
-                  {company.phone}
-                </a>
+                <div className="flex flex-wrap gap-x-1">
+                  {splitPhoneNumbers(company.phone).map((num, idx, arr) => (
+                    <React.Fragment key={num}>
+                      <a href={toTelHref(num)} className="whitespace-nowrap hover:text-white">
+                        {num}
+                      </a>
+                      {idx < arr.length - 1 && <span>,</span>}
+                    </React.Fragment>
+                  ))}
+                </div>
               </li>
               <li className="flex items-start gap-2.5">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold" />

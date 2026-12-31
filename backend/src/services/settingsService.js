@@ -119,7 +119,7 @@ const DEFAULT_FAQS = [
   {
     question: 'How is delivery arranged across Bangladesh?',
     answer:
-      'Delivery charges depend on your selected delivery area and are shown clearly at checkout before you confirm your order. Dispatch timing and courier coordination vary by district and equipment handling requirements; please contact us at +8801737634507 for urgent institutional scheduling.',
+      'Delivery charges depend on your selected delivery area and are shown clearly at checkout before you confirm your order. Dispatch timing and courier coordination vary by district and equipment handling requirements; please contact us at +880 1737 634507, +880 1796 639960 for urgent institutional scheduling.',
     category: 'Delivery',
     displayOrder: 7,
     isPublished: true,
@@ -135,7 +135,7 @@ const DEFAULT_FAQS = [
   {
     question: 'What should I do if I need to cancel an order or discuss a return?',
     answer:
-      'Please contact our support team as soon as possible by phone at +8801737634507 or email at tajctg1946@gmail.com with your order number. Cancellation and return eligibility are handled directly with our team depending on dispatch status and equipment condition.',
+      'Please contact our support team as soon as possible by phone at +880 1737 634507, +880 1796 639960 or email at tajctg1946@gmail.com with your order number. Cancellation and return eligibility are handled directly with our team depending on dispatch status and equipment condition.',
     category: 'Cancellations & Support',
     displayOrder: 9,
     isPublished: true,
@@ -148,6 +148,10 @@ export async function getOrCreateSettings() {
     settings = await WebsiteSettings.create({ key: 'main' });
   } else {
     let dirty = false;
+    if (!settings.company?.phone || settings.company.phone === '+8801737634507') {
+      settings.company.phone = '+880 1737 634507, +880 1796 639960';
+      dirty = true;
+    }
     if (!settings.company?.address || settings.company.address === 'Chattogram, Bangladesh') {
       settings.company.address = '400, Andarkilla, BTA Building, Chittagong-4000, Bangladesh';
       dirty = true;

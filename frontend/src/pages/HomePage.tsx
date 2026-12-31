@@ -23,6 +23,7 @@ import { CategoryCardSkeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ScrollFadeHeading, chunkByWords } from '../components/ui/ScrollFadeHeading';
 import { HeroMedicalCanvas } from '../components/hero/HeroMedicalCanvas';
+import { getPrimaryPhone, toTelHref } from '../utils/format';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Globe2,
@@ -708,11 +709,11 @@ export const HomePage: React.FC = () => {
               {settings.ctaSection.primaryButtonLabel || 'Contact Us'}
             </Link>
             <a
-              href={`tel:${settings.company.phone}`}
+              href={toTelHref(getPrimaryPhone(settings.company.phone))}
               className="inline-flex items-center gap-2 rounded-md border border-white/30 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
             >
-              <PhoneCall className="h-4 w-4" />
-              {settings.company.phone}
+              <PhoneCall className="h-4 w-4 shrink-0" />
+              <span>{settings.company.phone}</span>
             </a>
           </div>
         </div>

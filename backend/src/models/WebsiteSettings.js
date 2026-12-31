@@ -133,7 +133,7 @@ const websiteSettingsSchema = new mongoose.Schema(
         default:
           'We are committed to assisting healthcare providers, laboratory professionals, and institutional buyers with clear product information, dependable supply coordination, and accessible communication across Bangladesh.',
       },
-      phone: { type: String, trim: true, default: '+8801737634507' },
+      phone: { type: String, trim: true, default: '+880 1737 634507, +880 1796 639960' },
       email: { type: String, trim: true, default: 'tajctg1946@gmail.com' },
       address: { type: String, trim: true, default: '400, Andarkilla, BTA Building, Chittagong-4000, Bangladesh' },
       businessHours: { type: String, trim: true, default: '8:00 AM – 10:00 PM' },

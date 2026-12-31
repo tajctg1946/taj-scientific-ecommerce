@@ -17,6 +17,7 @@ import {
 import api from '../../services/api';
 import { useSite } from '../../context/SiteContext';
 import { useAuth } from '../../context/AuthContext';
+import { getPrimaryPhone } from '../../utils/format';
 import type { ChatSession } from '../../types';
 
 const STORAGE_KEY = 'taj_temp_chat_session_v1';
@@ -48,7 +49,8 @@ function buildWhatsAppUrl(phoneRaw: string, socialWhatsapp: string, message: str
     const sep = trimmedSocial.includes('?') ? '&' : '?';
     return encoded ? `${trimmedSocial}${sep}text=${encoded}` : trimmedSocial;
   }
-  const digits = (trimmedSocial || phoneRaw || '+8801737634507').replace(/\D/g, '');
+  const primaryNumber = getPrimaryPhone(phoneRaw);
+  const digits = (trimmedSocial || primaryNumber || '+8801737634507').replace(/\D/g, '');
   const normalized = digits.startsWith('0') ? `88${digits}` : digits;
   return `https://wa.me/${normalized}${encoded ? `?text=${encoded}` : ''}`;
 }
@@ -353,7 +355,7 @@ export const FloatingChatWidget: React.FC = () => {
                       Direct Admin WhatsApp
                     </span>
                     <span className="text-xs font-semibold text-emerald-900 tabular-nums">
-                      {settings.company.phone}
+                      {getPrimaryPhone(settings.company.phone)}
                     </span>
                   </div>
                   <p className="mt-1.5 text-xs leading-relaxed text-emerald-900/85">

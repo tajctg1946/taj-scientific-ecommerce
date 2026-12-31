@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Globe2, Truck, CheckCircle2, Phone, Mail, MapPin, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
 import { ScrollFadeHeading } from '../components/ui/ScrollFadeHeading';
+import { splitPhoneNumbers, toTelHref } from '../utils/format';
 
 export const AboutPage: React.FC = () => {
   const { settings } = useSite();
@@ -162,11 +163,18 @@ export const AboutPage: React.FC = () => {
           <div className="card-surface bg-brand-primary-deep p-7 text-white lg:col-span-5">
             <h2 className="font-heading text-lg font-bold text-white">Direct Contact</h2>
             <ul className="mt-4 space-y-3 text-sm text-white/85">
-              <li className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-brand-gold" />
-                <a href={`tel:${company.phone}`} className="hover:text-white">
-                  {company.phone}
-                </a>
+              <li className="flex items-start gap-2.5">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold" />
+                <div className="flex flex-wrap gap-x-1">
+                  {splitPhoneNumbers(company.phone).map((num, idx, arr) => (
+                    <React.Fragment key={num}>
+                      <a href={toTelHref(num)} className="whitespace-nowrap hover:text-white">
+                        {num}
+                      </a>
+                      {idx < arr.length - 1 && <span>,</span>}
+                    </React.Fragment>
+                  ))}
+                </div>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 text-brand-gold" />

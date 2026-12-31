@@ -5,6 +5,7 @@ import { z } from 'zod';
 import emailjs from '@emailjs/browser';
 import { Phone, Mail, MapPin, Clock, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { useSite } from '../context/SiteContext';
+import { splitPhoneNumbers, toTelHref } from '../utils/format';
 import { BrandLogo } from '../components/ui/BrandLogo';
 
 const contactSchema = z.object({
@@ -112,12 +113,16 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand-slate">Phone</p>
-                    <a
-                      href={`tel:${company.phone}`}
-                      className="mt-0.5 block font-heading text-base font-bold text-brand-charcoal hover:text-brand-primary"
-                    >
-                      {company.phone}
-                    </a>
+                    <div className="mt-0.5 flex flex-wrap gap-x-1.5 font-heading text-base font-bold text-brand-charcoal">
+                      {splitPhoneNumbers(company.phone).map((num, idx, arr) => (
+                        <React.Fragment key={num}>
+                          <a href={toTelHref(num)} className="whitespace-nowrap hover:text-brand-primary">
+                            {num}
+                          </a>
+                          {idx < arr.length - 1 && <span>,</span>}
+                        </React.Fragment>
+                      ))}
+                    </div>
                   </div>
                 </li>
 

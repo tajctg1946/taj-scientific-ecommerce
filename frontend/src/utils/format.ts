@@ -51,6 +51,23 @@ export function getPrimaryImage(images?: Array<{ url: string; isPrimary?: boolea
   return images.find((img) => img.isPrimary)?.url || images[0]?.url || '';
 }
 
+export function splitPhoneNumbers(phone?: string): string[] {
+  if (!phone) return [];
+  return phone
+    .split(',')
+    .map((p) => p.trim())
+    .filter(Boolean);
+}
+
+export function getPrimaryPhone(phone?: string): string {
+  return splitPhoneNumbers(phone)[0] || '+880 1737 634507';
+}
+
+export function toTelHref(phone: string): string {
+  const cleaned = phone.replace(/[^\d+]/g, '');
+  return `tel:${cleaned}`;
+}
+
 export function getAvailabilityLabel(status: string, stock?: number): {
   label: string;
   tone: 'success' | 'danger' | 'warning' | 'neutral';

@@ -38,7 +38,7 @@ const DEFAULT_SETTINGS: WebsiteSettings = {
     ],
     customerCommitment:
       'We assist hospitals, clinics, laboratories, and institutional buyers across Bangladesh with dependable supply coordination.',
-    phone: '+8801737634507',
+    phone: '+880 1737 634507, +880 1796 639960',
     email: 'tajctg1946@gmail.com',
     address: '400, Andarkilla, BTA Building, Chittagong-4000, Bangladesh',
     businessHours: '8:00 AM – 10:00 PM',
