@@ -113,14 +113,11 @@ export const ContactPage: React.FC = () => {
                   </div>
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-wider text-brand-slate">Phone</p>
-                    <div className="mt-0.5 flex flex-wrap gap-x-1.5 font-heading text-base font-bold text-brand-charcoal">
-                      {splitPhoneNumbers(company.phone).map((num, idx, arr) => (
-                        <React.Fragment key={num}>
-                          <a href={toTelHref(num)} className="whitespace-nowrap hover:text-brand-primary">
-                            {num}
-                          </a>
-                          {idx < arr.length - 1 && <span>,</span>}
-                        </React.Fragment>
+                    <div className="mt-0.5 flex flex-col gap-0.5 font-heading text-base font-bold text-brand-charcoal">
+                      {splitPhoneNumbers(company.phone).map((num) => (
+                        <a key={num} href={toTelHref(num)} className="whitespace-nowrap hover:text-brand-primary">
+                          {num}
+                        </a>
                       ))}
                     </div>
                   </div>

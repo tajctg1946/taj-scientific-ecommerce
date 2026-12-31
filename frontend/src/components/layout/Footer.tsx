@@ -57,14 +57,11 @@ export const Footer: React.FC = () => {
             <ul className="mt-4 space-y-3 text-sm text-white/80">
               <li className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-gold" />
-                <div className="flex flex-wrap gap-x-1">
-                  {splitPhoneNumbers(company.phone).map((num, idx, arr) => (
-                    <React.Fragment key={num}>
-                      <a href={toTelHref(num)} className="whitespace-nowrap hover:text-white">
-                        {num}
-                      </a>
-                      {idx < arr.length - 1 && <span>,</span>}
-                    </React.Fragment>
+                <div className="flex flex-col gap-0.5">
+                  {splitPhoneNumbers(company.phone).map((num) => (
+                    <a key={num} href={toTelHref(num)} className="whitespace-nowrap hover:text-white">
+                      {num}
+                    </a>
                   ))}
                 </div>
               </li>
