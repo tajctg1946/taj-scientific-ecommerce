@@ -8,6 +8,7 @@ import Address from '../models/Address.js';
 import Cart from '../models/Cart.js';
 import FAQ from '../models/FAQ.js';
 import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
+import StockRequest from '../models/StockRequest.js';
 import AdminActivityLog from '../models/AdminActivityLog.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -892,4 +893,63 @@ export const adminDeleteNewsletterSubscriber = asyncHandler(async (req, res) => 
     summary: `Removed newsletter subscriber ${removed.email}`,
   });
   res.json({ success: true, message: 'Subscriber removed.' });
+});
+
+/* ==================== OUT-OF-STOCK PRODUCT REQUESTS ==================== */
+
+export const adminListStockRequests = asyncHandler(async (req, res) => {
+  const status = String(req.query.status || '').trim();
+  const filter = {};
+  if (['pending', 'contacted', 'fulfilled', 'cancelled'].includes(status)) {
+    filter.status = status;
+  }
+
+  const [requests, pendingCount] = await Promise.all([
+    StockRequest.find(filter)
+      .populate('product', 'name slug sku stock availabilityStatus images')
+      .sort({ createdAt: -1 })
+      .limit(150)
+      .lean(),
+    StockRequest.countDocuments({ status: 'pending' }),
+  ]);
+
+  res.json({ success: true, requests, pendingCount });
+});
+
+export const adminUpdateStockRequest = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid stock request ID.', 400);
+  }
+  const requestDoc = await StockRequest.findById(id);
+  if (!requestDoc) throw new AppError('Stock request not found.', 404);
+
+  requestDoc.status = req.body.status;
+  if (typeof req.body.adminNote === 'string') {
+    requestDoc.adminNote = req.body.adminNote;
+  }
+  await requestDoc.save();
+
+  await logAdminActivity(req, {
+    action: 'UPDATE_STOCK_REQUEST',
+    entityType: 'StockRequest',
+    entityId: requestDoc._id,
+    summary: `Marked stock request for "${requestDoc.productName}" (${requestDoc.customerName}) as ${requestDoc.status}`,
+  });
+
+  res.json({ success: true, message: 'Stock request updated.', request: requestDoc });
+});
+
+export const adminDeleteStockRequest = asyncHandler(async (req, res) => {
+  const deleted = await StockRequest.findByIdAndDelete(req.params.id);
+  if (!deleted) throw new AppError('Stock request not found.', 404);
+
+  await logAdminActivity(req, {
+    action: 'DELETE_STOCK_REQUEST',
+    entityType: 'StockRequest',
+    entityId: deleted._id,
+    summary: `Deleted stock request for "${deleted.productName}" (${deleted.customerName})`,
+  });
+
+  res.json({ success: true, message: 'Stock request deleted.' });
 });

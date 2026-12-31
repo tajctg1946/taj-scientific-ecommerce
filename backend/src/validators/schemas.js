@@ -261,3 +261,24 @@ export const createChatSessionSchema = z.object({
 export const chatMessageSchema = z.object({
   text: z.string().trim().min(1, 'Message cannot be empty.').max(1500, 'Message is too long.'),
 });
+
+export const stockRequestSchema = z.object({
+  customerName: z.string().trim().min(2, 'Please enter your name.').max(120),
+  customerPhone: z
+    .string()
+    .trim()
+    .min(6, 'Please enter a valid phone number.')
+    .max(25)
+    .regex(/^[+0-9\s()-]{6,25}$/, 'Please enter a valid phone number.'),
+  customerEmail: z
+    .union([z.string().trim().email('Please enter a valid email address.'), z.literal('')])
+    .optional()
+    .default(''),
+  requestedQuantity: z.coerce.number().int().min(1, 'Quantity must be at least 1.').max(9999).optional().default(1),
+  note: z.string().trim().max(600).optional().default(''),
+});
+
+export const updateStockRequestSchema = z.object({
+  status: z.enum(['pending', 'contacted', 'fulfilled', 'cancelled']),
+  adminNote: z.string().trim().max(500).optional().default(''),
+});

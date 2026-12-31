@@ -60,9 +60,6 @@ export function getAvailabilityLabel(status: string, stock?: number): {
   if (status === 'out_of_stock' || (stock !== undefined && stock <= 0)) {
     return { label: 'Out of Stock', tone: 'danger' };
   }
-  if (stock !== undefined && stock <= 5) {
-    return { label: `Low Stock (${stock} left)`, tone: 'warning' };
-  }
   return { label: 'In Stock', tone: 'success' };
 }
 

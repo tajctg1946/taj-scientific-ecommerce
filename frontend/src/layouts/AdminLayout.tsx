@@ -13,6 +13,7 @@ import {
   Building2,
   Newspaper,
   MessageSquare,
+  BellRing,
   LogOut,
   ExternalLink,
   Menu,
@@ -25,6 +26,7 @@ import api from '../services/api';
 const ADMIN_NAV = [
   { to: '/admin', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/orders', label: 'Orders & Payments', icon: ShoppingBag },
+  { to: '/admin/stock-requests', label: 'Stock Requests', icon: BellRing },
   { to: '/admin/chats', label: 'Live Chat', icon: MessageSquare },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/categories', label: 'Categories', icon: Layers },
@@ -42,20 +44,29 @@ export const AdminLayout: React.FC = () => {
   const navigate = useNavigate();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [chatBadge, setChatBadge] = useState(0);
+  const [stockReqBadge, setStockReqBadge] = useState(0);
 
   useEffect(() => {
     let active = true;
-    const pollChatBadge = async () => {
+    const pollBadges = async () => {
       try {
-        const { data } = await api.get('/admin/chats', { params: { status: 'active' } });
+        const [chatRes, stockRes] = await Promise.all([
+          api.get('/admin/chats', { params: { status: 'active' } }).catch(() => null),
+          api.get('/admin/stock-requests', { params: { status: 'pending' } }).catch(() => null),
+        ]);
         if (!active) return;
-        setChatBadge(Number(data.totalUnread || data.activeCount || 0));
+        if (chatRes?.data) {
+          setChatBadge(Number(chatRes.data.totalUnread || chatRes.data.activeCount || 0));
+        }
+        if (stockRes?.data) {
+          setStockReqBadge(Number(stockRes.data.pendingCount || 0));
+        }
       } catch {
         // ignore polling error
       }
     };
-    pollChatBadge();
-    const interval = window.setInterval(pollChatBadge, 12000);
+    pollBadges();
+    const interval = window.setInterval(pollBadges, 12000);
     return () => {
       active = false;
       window.clearInterval(interval);
@@ -103,6 +114,11 @@ export const AdminLayout: React.FC = () => {
             {to === '/admin/chats' && chatBadge > 0 && (
               <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-gold px-1.5 text-[10px] font-bold text-white">
                 {chatBadge}
+              </span>
+            )}
+            {to === '/admin/stock-requests' && stockReqBadge > 0 && (
+              <span className="inline-flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-brand-gold px-1.5 text-[10px] font-bold text-white">
+                {stockReqBadge}
               </span>
             )}
           </NavLink>

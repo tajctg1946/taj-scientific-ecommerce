@@ -348,3 +348,27 @@ export interface ChatSession {
   lastMessageAt: string;
   createdAt: string;
 }
+
+export interface StockRequest {
+  _id: string;
+  product:
+    | string
+    | {
+        _id: string;
+        name: string;
+        slug: string;
+        sku: string;
+        stock: number;
+        availabilityStatus: string;
+      };
+  productName: string;
+  productSku: string;
+  customerName: string;
+  customerPhone: string;
+  customerEmail?: string;
+  requestedQuantity: number;
+  note?: string;
+  status: 'pending' | 'contacted' | 'fulfilled' | 'cancelled';
+  adminNote?: string;
+  createdAt: string;
+}

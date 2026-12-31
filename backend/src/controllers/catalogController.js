@@ -4,6 +4,7 @@ import Brand from '../models/Brand.js';
 import Product from '../models/Product.js';
 import FAQ from '../models/FAQ.js';
 import NewsletterSubscriber from '../models/NewsletterSubscriber.js';
+import StockRequest from '../models/StockRequest.js';
 import { AppError } from '../utils/AppError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { getOrCreateSettings } from '../services/settingsService.js';
@@ -324,5 +325,36 @@ export const subscribeNewsletter = asyncHandler(async (req, res) => {
   res.status(201).json({
     success: true,
     message: 'Thank you for subscribing to our newsletter.',
+  });
+});
+
+export const createStockRequest = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new AppError('Invalid product ID.', 400);
+  }
+
+  const product = await Product.findOne({ _id: id, isPublished: true }).select('name sku slug').lean();
+  if (!product) {
+    throw new AppError('Product not found.', 404);
+  }
+
+  const { customerName, customerPhone, customerEmail, requestedQuantity, note } = req.body;
+  const requestDoc = await StockRequest.create({
+    product: product._id,
+    productName: product.name,
+    productSku: product.sku || '',
+    customerName,
+    customerPhone,
+    customerEmail: customerEmail || '',
+    requestedQuantity: Number(requestedQuantity || 1),
+    note: note || '',
+    status: 'pending',
+  });
+
+  res.status(201).json({
+    success: true,
+    message: 'Your restock request has been sent to our administrator. We will contact you shortly.',
+    request: requestDoc,
   });
 });

@@ -13,6 +13,7 @@ import {
   verifyPaymentSchema,
   updateDeliveryInfoSchema,
   chatMessageSchema,
+  updateStockRequestSchema,
 } from '../validators/schemas.js';
 
 const router = Router();
@@ -84,5 +85,10 @@ router.get('/chats/:id', chatController.adminGetChatSession);
 router.post('/chats/:id/reply', validate(chatMessageSchema), chatController.adminReplyChatSession);
 router.patch('/chats/:id/close', chatController.adminCloseChatSession);
 router.delete('/chats/:id', chatController.adminDeleteChatSession);
+
+// Out-of-stock customer product requests
+router.get('/stock-requests', adminController.adminListStockRequests);
+router.patch('/stock-requests/:id', validate(updateStockRequestSchema), adminController.adminUpdateStockRequest);
+router.delete('/stock-requests/:id', adminController.adminDeleteStockRequest);
 
 export default router;

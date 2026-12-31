@@ -110,7 +110,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const existingIdx = current.findIndex((i) => i.productId === product._id);
         const nextQty = existingIdx >= 0 ? current[existingIdx].quantity + quantity : quantity;
         if (nextQty > product.stock) {
-          toast.error(`Only ${product.stock} unit(s) available in stock.`);
+          toast.error('Maximum available quantity reached for this item.');
           return;
         }
         const unitPrice = getEffectivePrice(product.price, product.discountPrice);
@@ -170,7 +170,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
         if (quantity > target.stock) {
-          toast.error(`Only ${target.stock} unit(s) available in stock.`);
+          toast.error('Maximum available quantity reached for this item.');
           return;
         }
         const updated = current.map((i) =>

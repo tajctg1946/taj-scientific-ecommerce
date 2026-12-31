@@ -13,12 +13,23 @@ import {
   Layers,
   Tag,
   ShieldCheck,
+  BellRing,
+  Send,
+  Loader2,
 } from 'lucide-react';
 import api from '../services/api';
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
-import { formatBDT, getAvailabilityLabel, getEffectivePrice, hasValidDiscount } from '../utils/format';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+import {
+  extractErrorMessage,
+  formatBDT,
+  getAvailabilityLabel,
+  getEffectivePrice,
+  hasValidDiscount,
+} from '../utils/format';
 import { ProductCard } from '../components/catalog/ProductCard';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -26,12 +37,29 @@ export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { addToCart } = useCart();
   const { settings } = useSite();
+  const { user } = useAuth();
+  const toast = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
+
+  // Out-of-stock request to admin form state
+  const [reqName, setReqName] = useState('');
+  const [reqPhone, setReqPhone] = useState('');
+  const [reqEmail, setReqEmail] = useState('');
+  const [reqQty, setReqQty] = useState('1');
+  const [reqNote, setReqNote] = useState('');
+  const [submittingReq, setSubmittingReq] = useState(false);
+  const [reqSubmitted, setReqSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (user?.name && !reqName) setReqName(user.name);
+    if (user?.phone && !reqPhone) setReqPhone(user.phone);
+    if (user?.email && !reqEmail) setReqEmail(user.email);
+  }, [user, reqName, reqPhone, reqEmail]);
 
   useEffect(() => {
     let active = true;
@@ -45,6 +73,7 @@ export const ProductDetailPage: React.FC = () => {
         const primaryIdx = (data.product?.images || []).findIndex((i: { isPrimary?: boolean }) => i.isPrimary);
         setSelectedImage(primaryIdx >= 0 ? primaryIdx : 0);
         setQuantity(1);
+        setReqSubmitted(false);
       } catch {
         if (!active) return;
         setProduct(null);
@@ -111,6 +140,32 @@ export const ProductDetailPage: React.FC = () => {
     },
     {}
   );
+
+  const handleStockRequestSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!product) return;
+    setSubmittingReq(true);
+    try {
+      const { data } = await api.post(`/products/${product._id}/stock-request`, {
+        customerName: reqName.trim(),
+        customerPhone: reqPhone.trim(),
+        customerEmail: reqEmail.trim(),
+        requestedQuantity: Math.max(1, Number.parseInt(reqQty, 10) || 1),
+        note: reqNote.trim(),
+      });
+      setReqSubmitted(true);
+      setReqNote('');
+      toast.success(data.message || 'Restock request sent to our administrator.');
+    } catch (err) {
+      toast.error(extractErrorMessage(err, 'Could not submit your request. Please check your details.'));
+    } finally {
+      setSubmittingReq(false);
+    }
+  };
+
+  const isOutOfStock =
+    product.availabilityStatus === 'out_of_stock' ||
+    (product.availabilityStatus !== 'discontinued' && product.stock <= 0);
 
   return (
     <div className="container-page py-8 lg:py-10">
@@ -268,58 +323,173 @@ export const ProductDetailPage: React.FC = () => {
               )}
             </dl>
 
-            {/* Quantity & Add to Cart */}
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center rounded-md border border-brand-slate-light bg-white">
+            {/* Quantity & Add to Cart (when in stock) OR Request Admin Form (when out of stock) */}
+            {canOrder ? (
+              <div className="mt-6 flex flex-wrap items-center gap-3">
+                <div className="inline-flex items-center rounded-md border border-brand-slate-light bg-white">
+                  <button
+                    type="button"
+                    disabled={quantity <= 1}
+                    onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                    className="px-3 py-2.5 text-brand-slate hover:bg-brand-surface disabled:opacity-40"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <input
+                    type="number"
+                    min={1}
+                    value={quantity}
+                    onChange={(e) => {
+                      const val = Number.parseInt(e.target.value, 10);
+                      if (!Number.isNaN(val)) {
+                        setQuantity(Math.min(Math.max(1, val), Math.max(1, product.stock)));
+                      }
+                    }}
+                    className="w-14 border-x border-brand-slate-light/70 py-2 text-center text-sm font-semibold tabular-nums focus:outline-none"
+                    aria-label="Order quantity"
+                  />
+                  <button
+                    type="button"
+                    disabled={quantity >= product.stock}
+                    onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
+                    className="px-3 py-2.5 text-brand-slate hover:bg-brand-surface disabled:opacity-40"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+
                 <button
                   type="button"
-                  disabled={!canOrder || quantity <= 1}
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-3 py-2.5 text-brand-slate hover:bg-brand-surface disabled:opacity-40"
-                  aria-label="Decrease quantity"
+                  onClick={() => addToCart(product, quantity)}
+                  className="btn-primary flex-1 py-3"
                 >
-                  <Minus className="h-4 w-4" />
-                </button>
-                <input
-                  type="number"
-                  min={1}
-                  max={Math.max(1, product.stock)}
-                  value={quantity}
-                  onChange={(e) => {
-                    const val = Number.parseInt(e.target.value, 10);
-                    if (!Number.isNaN(val)) {
-                      setQuantity(Math.min(Math.max(1, val), Math.max(1, product.stock)));
-                    }
-                  }}
-                  className="w-14 border-x border-brand-slate-light/70 py-2 text-center text-sm font-semibold tabular-nums focus:outline-none"
-                  aria-label="Order quantity"
-                />
-                <button
-                  type="button"
-                  disabled={!canOrder || quantity >= product.stock}
-                  onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
-                  className="px-3 py-2.5 text-brand-slate hover:bg-brand-surface disabled:opacity-40"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="h-4 w-4" />
+                  <ShoppingCart className="h-4 w-4" />
+                  Add to Cart
                 </button>
               </div>
-
-              <button
-                type="button"
-                disabled={!canOrder}
-                onClick={() => addToCart(product, quantity)}
-                className="btn-primary flex-1 py-3"
+            ) : isOutOfStock ? (
+              <div
+                id="request-stock"
+                className="mt-6 rounded-lg border border-brand-gold/60 bg-brand-gold-tint/50 p-4 sm:p-5"
               >
-                <ShoppingCart className="h-4 w-4" />
-                {canOrder ? 'Add to Cart' : 'Currently Unavailable'}
-              </button>
-            </div>
+                <div className="flex items-start gap-2.5">
+                  <BellRing className="mt-0.5 h-5 w-5 shrink-0 text-brand-gold-dark" />
+                  <div>
+                    <h2 className="font-heading text-sm font-bold text-brand-charcoal">
+                      Currently Out of Stock — Request Admin
+                    </h2>
+                    <p className="mt-0.5 text-xs leading-relaxed text-brand-slate">
+                      Leave your details below and our administrator will notify you or arrange supply for{' '}
+                      <strong className="text-brand-charcoal">{product.name}</strong>.
+                    </p>
+                  </div>
+                </div>
 
-            {canOrder && (
-              <p className="mt-2.5 text-xs text-brand-slate">
-                Available inventory: <strong className="text-brand-charcoal">{product.stock} unit(s)</strong>
-              </p>
+                {reqSubmitted ? (
+                  <div className="mt-4 flex items-start gap-2.5 rounded-md border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <div>
+                      <p className="font-bold">Request Sent to Administrator!</p>
+                      <p className="mt-0.5">
+                        Thank you. Our team has received your restock request and will contact you shortly.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleStockRequestSubmit} className="mt-4 space-y-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-brand-charcoal">
+                          Your Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={reqName}
+                          onChange={(e) => setReqName(e.target.value)}
+                          placeholder="Full name"
+                          className="input-field mt-1 bg-white py-2 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-brand-charcoal">
+                          Phone Number <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="tel"
+                          required
+                          value={reqPhone}
+                          onChange={(e) => setReqPhone(e.target.value)}
+                          placeholder="+8801XXXXXXXXX"
+                          className="input-field mt-1 bg-white py-2 text-xs"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] font-semibold text-brand-charcoal">
+                          Email <span className="font-normal text-brand-slate">(Optional)</span>
+                        </label>
+                        <input
+                          type="email"
+                          value={reqEmail}
+                          onChange={(e) => setReqEmail(e.target.value)}
+                          placeholder="you@example.com"
+                          className="input-field mt-1 bg-white py-2 text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-semibold text-brand-charcoal">
+                          Needed Qty
+                        </label>
+                        <input
+                          type="number"
+                          min={1}
+                          value={reqQty}
+                          onChange={(e) => setReqQty(e.target.value)}
+                          className="input-field mt-1 bg-white py-2 text-xs tabular-nums"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-semibold text-brand-charcoal">
+                        Additional Note <span className="font-normal text-brand-slate">(Optional)</span>
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={reqNote}
+                        onChange={(e) => setReqNote(e.target.value)}
+                        placeholder="Hospital / lab name, urgency, or specifications..."
+                        className="input-field mt-1 resize-none bg-white py-2 text-xs"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={submittingReq}
+                      className="btn-primary w-full justify-center py-2.5 text-xs sm:text-sm"
+                    >
+                      {submittingReq ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" /> Sending Request...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4" /> Send Request to Admin
+                        </>
+                      )}
+                    </button>
+                  </form>
+                )}
+              </div>
+            ) : (
+              <div className="mt-6 rounded-md border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-medium text-slate-600">
+                This product has been discontinued and is no longer available for order.
+              </div>
             )}
 
             {/* Direct Institutional Enquiry Box */}

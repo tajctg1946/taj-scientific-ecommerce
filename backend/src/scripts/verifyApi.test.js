@@ -10,6 +10,7 @@ import {
   verifyOtpSchema,
   createChatSessionSchema,
   chatMessageSchema,
+  stockRequestSchema,
 } from '../validators/schemas.js';
 import {
   calculateDeliveryCharge,
@@ -229,6 +230,20 @@ test('Validation: Temporary 10-minute chat session and message schemas', () => {
   assert.equal(chatMessageSchema.safeParse({ text: '   ' }).success, false);
 });
 
+test('Validation: Out-of-stock product request schema', () => {
+  assert.equal(
+    stockRequestSchema.safeParse({
+      customerName: 'Dr. Mahmud Hasan',
+      customerPhone: '+8801737634507',
+      customerEmail: 'mahmud@hospital.bd',
+      requestedQuantity: 5,
+      note: 'Urgent hospital supply',
+    }).success,
+    true
+  );
+  assert.equal(stockRequestSchema.safeParse({ customerName: 'A', customerPhone: '12' }).success, false);
+});
+
 test('HTTP API: Health check, 404 handling, and authentication enforcement on protected routes', async () => {
   const app = createApp();
   const server = app.listen(0);
@@ -244,7 +259,7 @@ test('HTTP API: Health check, 404 handling, and authentication enforcement on pr
     assert.equal(notFound.body.success, false);
 
     // Protected customer and admin routes must reject unauthenticated callers with 401
-    for (const protectedPath of ['/api/cart', '/api/orders/my', '/api/account/profile', '/api/admin/overview', '/api/admin/products', '/api/admin/chats']) {
+    for (const protectedPath of ['/api/cart', '/api/orders/my', '/api/account/profile', '/api/admin/overview', '/api/admin/products', '/api/admin/chats', '/api/admin/stock-requests']) {
       const res = await requestJson(server, 'GET', protectedPath);
       assert.equal(res.status, 401, `Expected 401 for ${protectedPath}, got ${res.status}`);
     }
