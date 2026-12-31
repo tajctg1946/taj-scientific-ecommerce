@@ -144,144 +144,21 @@ export const INSTRUMENTS: InstrumentDef[] = [
   },
   {
     id: 'thumb-forceps',
-    label: 'Thumb Forceps',
-    size: 56,
+    label: 'Surgical Forceps',
+    size: 54,
     render: () => (
       <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
         <path d="M11 53L48 11" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
         <path d="M11 53L53 16" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
         <circle cx="11" cy="53" r="2.2" fill={STROKE} />
-        {/* Serrated thumb grip ridges */}
         <path d="M25 36L29 40M28 33L32 37M31 30L35 34" stroke={STROKE} strokeWidth="1.5" strokeLinecap="round" />
       </svg>
     ),
   },
   {
-    id: 'adson-forceps',
-    label: 'Adson Forceps',
-    size: 56,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        {/* Wide ergonomic handle tapering to fine micro tips */}
-        <path d="M12 52C19 42 26 35 34 30L53 12" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M12 52C22 45 29 38 35 32L55 15" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
-        {/* Wide grip pads */}
-        <path d="M21 41L27 36M24 44L30 39M27 38L31 35" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'debakey-forceps',
-    label: 'DeBakey Forceps',
-    size: 58,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        {/* Slender atraumatic vascular forceps */}
-        <path d="M10 54L36 27L54 11" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M10 54L39 30L56 14" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
-        {/* Fenestrated/ribbed grip section */}
-        <rect x="20" y="37" width="13" height="4.5" rx="2" transform="rotate(-43 20 37)" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.3" />
-        {/* Fine atraumatic tip markings */}
-        <path d="M48 16L50 18M51 13L53 15" stroke={STROKE_LIGHT} strokeWidth="1.2" />
-      </svg>
-    ),
-  },
-  {
-    id: 'allis-forceps',
-    label: 'Allis Tissue Forceps',
-    size: 58,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        {/* Finger rings */}
-        <circle cx="15" cy="44" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="24" cy="52" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        {/* Ratchet */}
-        <path d="M21 43L25 47" stroke={STROKE} strokeWidth="1.6" />
-        {/* Shanks crossing at box joint */}
-        <path d="M19 40L44 18" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M27 47L47 21" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="34" cy="31" r="1.8" fill={STROKE} />
-        {/* Inward curved Allis toothed tips */}
-        <path d="M44 18C47 14 51 13 54 15" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M47 21C51 18 53 16 54 15" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'babcock-forceps',
-    label: 'Babcock Forceps',
-    size: 58,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        {/* Finger rings */}
-        <circle cx="15" cy="44" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="24" cy="52" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        {/* Shanks */}
-        <path d="M19 40L41 21" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M27 47L44 24" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
-        <circle cx="33" cy="32" r="1.8" fill={STROKE} />
-        {/* Fenestrated looped atraumatic Babcock tips */}
-        <path d="M41 21C44 14 52 10 55 14C58 18 52 24 44 24" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="49" cy="17" r="2.2" stroke={STROKE_LIGHT} strokeWidth="1.2" />
-      </svg>
-    ),
-  },
-  {
-    id: 'kocher-clamps',
-    label: 'Kocher Clamps',
-    size: 58,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        <circle cx="14" cy="43" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" />
-        <circle cx="23" cy="51" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" />
-        <path d="M20 42L24 46" stroke={STROKE} strokeWidth="1.7" />
-        {/* Heavy straight shanks & jaws */}
-        <path d="M18 39L53 11" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
-        <path d="M26 46L55 14" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
-        <circle cx="36" cy="28" r="2" fill={STROKE} />
-        {/* Interlocking Kocher tooth at tip */}
-        <path d="M52 10L56 12L54 15" stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'towel-clips',
-    label: 'Backhaus Towel Clips',
-    size: 54,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        <circle cx="17" cy="46" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="27" cy="53" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <path d="M23 45L28 48" stroke={STROKE} strokeWidth="1.5" />
-        <path d="M20 41L37 26" stroke={STROKE} strokeWidth="1.8" />
-        <path d="M29 48L40 29" stroke={STROKE} strokeWidth="1.8" />
-        <circle cx="36" cy="29" r="1.8" fill={STROKE} />
-        {/* Sharply curved inward-pointing perforating jaws */}
-        <path d="M37 26C35 16 44 10 51 15" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M40 29C49 27 55 19 49 14" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
-    id: 'mosquito-hemostats',
-    label: 'Mosquito Hemostats',
-    size: 50,
-    render: () => (
-      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        <circle cx="17" cy="45" r="5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="25" cy="52" r="5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <path d="M21 42L41 25" stroke={STROKE} strokeWidth="1.6" />
-        <path d="M28 48L43 27" stroke={STROKE} strokeWidth="1.6" />
-        <circle cx="38" cy="29" r="1.6" fill={STROKE} />
-        {/* Fine petite slender jaws */}
-        <path d="M41 25L53 13M43 27L54 15" stroke={STROKE} strokeWidth="1.5" strokeLinecap="round" />
-      </svg>
-    ),
-  },
-  {
     id: 'kelly-clamps',
-    label: 'Kelly Clamps',
-    size: 56,
+    label: 'Surgical Hemostat Clamp',
+    size: 54,
     render: () => (
       <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
         <circle cx="14" cy="44" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
@@ -290,57 +167,284 @@ export const INSTRUMENTS: InstrumentDef[] = [
         <path d="M18 40L39 24C44 19 49 17 55 17" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
         <path d="M26 47L41 27C46 22 50 20 55 19" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
         <circle cx="37" cy="27" r="1.9" fill={STROKE} />
-        {/* Half-serrated distal jaw ticks */}
-        <path d="M47 18V21M50 17V20" stroke={STROKE_LIGHT} strokeWidth="1.3" />
       </svg>
     ),
   },
   {
-    id: 'crile-hemostats',
-    label: 'Crile Hemostats',
-    size: 56,
+    id: 'human-heart',
+    label: 'Anatomical Human Heart',
+    size: 62,
     render: () => (
       <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        <circle cx="15" cy="44" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="24" cy="52" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <path d="M19 40L52 12" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M27 47L55 15" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="36" cy="29" r="1.9" fill={STROKE} />
-        {/* Full-length horizontal jaw serrations */}
-        <path d="M40 23L43 26M43 20L46 23M46 17L49 20M49 14L52 17" stroke={STROKE_LIGHT} strokeWidth="1.3" />
+        {/* Superior vena cava */}
+        <path d="M22 10V23M27 12V22" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
+        {/* Aortic arch & top arterial branches */}
+        <path
+          d="M28 24V15C28 9.5 33 7.5 38 9C42 10.5 43.5 14.5 43 21"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        <path d="M32 8.8V5.5M36.5 8.5V5.5M40.5 10.5L42.5 7.5" stroke={STROKE} strokeWidth="1.5" strokeLinecap="round" />
+        {/* Pulmonary trunk */}
+        <path d="M35 23C38 19.5 44 19 49 21" stroke={STROKE} strokeWidth="1.7" strokeLinecap="round" />
+        {/* Main heart chambers (ventricles & atria) */}
+        <path
+          d="M22 23C16 25 14 33 17.5 41.5C21 49.5 29 55 34.5 56.5C38.5 57.5 44 53.5 47.5 46C51 38.5 50.5 29 44.5 24.5C40 21.5 35 22 31.5 24.5C28 22 25 22 22 23Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        {/* Coronary artery & vein branching */}
+        <path d="M31 27C32 34 30 41 28 48M31 35C35 37 39 40 42 44M30 40C26 42 23 44 21 46" stroke={STROKE_LIGHT} strokeWidth="1.35" strokeLinecap="round" />
       </svg>
     ),
   },
   {
-    id: 'bulldog-clamps',
-    label: 'Bulldog Vascular Clamps',
-    size: 50,
+    id: 'test-tube-stand',
+    label: 'Laboratory Test Tube Stand',
+    size: 60,
     render: () => (
       <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        {/* Cross-action spring pads */}
-        <rect x="10" y="25" width="16" height="6" rx="3" transform="rotate(-24 10 25)" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <rect x="13" y="37" width="16" height="6" rx="3" transform="rotate(24 13 37)" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        {/* Pivot cross & straight atraumatic jaws */}
-        <path d="M24 26L53 34" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
-        <path d="M24 38L53 30" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
-        <circle cx="34" cy="32" r="2.2" fill={STROKE} />
+        {/* Rack frame (top bar, mid rail, solid base, side pillars) */}
+        <rect x="6" y="49" width="52" height="5" rx="1.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" />
+        <path d="M10 22V49M54 22V49" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
+        <rect x="8" y="21" width="48" height="3.5" rx="1" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <path d="M10 35H54" stroke={STROKE_LIGHT} strokeWidth="1.4" />
+        {/* 4 Test tubes in rack with varying chemical liquid levels */}
+        {[17, 27, 37, 47].map((cx, idx) => {
+          const liquidY = [34, 29, 37, 31][idx];
+          return (
+            <g key={cx}>
+              <path
+                d={`M${cx - 3.2} 11V43C${cx - 3.2} 45.2 ${cx - 1.8} 46.8 ${cx} 46.8C${cx + 1.8} 46.8 ${cx + 3.2} 45.2 ${cx + 3.2} 43V11`}
+                fill={FILL_SOFT}
+                stroke={STROKE}
+                strokeWidth="1.6"
+                strokeLinecap="round"
+              />
+              <path d={`M${cx - 4.3} 11H${cx + 4.3}`} stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
+              <path d={`M${cx - 2.6} ${liquidY}H${cx + 2.6}`} stroke={STROKE} strokeWidth="1.4" strokeLinecap="round" />
+            </g>
+          );
+        })}
       </svg>
     ),
   },
   {
-    id: 'right-angle-clamps',
-    label: 'Right-Angle Mixter Clamps',
+    id: 'beaker-reaction',
+    label: 'Chemical Reaction Beaker',
+    size: 62,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Beaker body with spout */}
+        <path
+          d="M16 26L19 29V51C19 53.5 21 55.5 23.5 55.5H42.5C45 55.5 47 53.5 47 51V26H16Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        {/* Bubbling liquid inside beaker */}
+        <path d="M19.5 40C24 38 29 42 33 40C37 38 42 41 46.5 39.5" stroke={STROKE} strokeWidth="1.6" strokeLinecap="round" />
+        {/* Graduation scale ticks */}
+        <path d="M22 33H26M22 38H25M22 44H26M22 49H25" stroke={STROKE_LIGHT} strokeWidth="1.3" strokeLinecap="round" />
+        {/* Fizzing bubbles rising out of the chemical reaction */}
+        <circle cx="29" cy="48" r="2.2" stroke={STROKE} strokeWidth="1.3" />
+        <circle cx="38" cy="46" r="1.8" stroke={STROKE} strokeWidth="1.3" />
+        <circle cx="33" cy="34" r="2.4" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.4" />
+        <circle cx="27" cy="21" r="2.2" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.4" />
+        <circle cx="38" cy="18" r="2.8" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.4" />
+        <circle cx="32" cy="11" r="2" fill={FILL_SOFT} stroke={STROKE_LIGHT} strokeWidth="1.3" />
+        {/* Reaction vapor & energy sparkles */}
+        <path d="M23 15C21 12 22 9 25 8M44 13C46 10 45 7 42 6" stroke={STROKE_LIGHT} strokeWidth="1.35" strokeLinecap="round" />
+        <path d="M46 20L49 18M47.5 17V21" stroke={STROKE} strokeWidth="1.3" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'atom-neutron',
+    label: 'Atom & Neutron Nucleus',
+    size: 60,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Three elliptical orbital rings */}
+        <ellipse cx="32" cy="32" rx="25" ry="10" stroke={STROKE} strokeWidth="1.6" />
+        <ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(60 32 32)" stroke={STROKE} strokeWidth="1.6" />
+        <ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(-60 32 32)" stroke={STROKE} strokeWidth="1.6" />
+        {/* Dense proton/neutron cluster at center */}
+        <circle cx="29.5" cy="30.5" r="3" fill={STROKE} />
+        <circle cx="34.5" cy="30.5" r="3" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <circle cx="32" cy="34.5" r="3" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <circle cx="32" cy="28" r="2.6" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.4" />
+        {/* Orbiting electrons */}
+        <circle cx="57" cy="32" r="2.4" fill={STROKE} />
+        <circle cx="19.5" cy="10.5" r="2.4" fill={STROKE} />
+        <circle cx="19.5" cy="53.5" r="2.4" fill={STROKE} />
+      </svg>
+    ),
+  },
+  {
+    id: 'analytical-scale',
+    label: 'Analytical Measuring Balance',
     size: 58,
     render: () => (
       <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
-        <circle cx="14" cy="45" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <circle cx="23" cy="52" r="5.5" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
-        <path d="M18 41L41 20" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <path d="M26 48L44 23" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
-        <circle cx="36" cy="28" r="1.8" fill={STROKE} />
-        {/* Distinct 90-degree bent right-angle dissecting tip */}
-        <path d="M41 20L46 15L55 24" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M44 23L47 19L53 26" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Draft shield chamber */}
+        <rect x="16" y="10" width="32" height="26" rx="2" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
+        {/* Weighing pan & stem */}
+        <path d="M23 28H41M32 28V36" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+        {/* Instrument base & digital display */}
+        <path d="M12 36H52L55 52H9L12 36Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        <rect x="18" y="40" width="18" height="7" rx="1.2" fill="white" stroke={STROKE} strokeWidth="1.3" />
+        <path d="M21 43.5H33" stroke={STROKE} strokeWidth="1.3" strokeLinecap="round" />
+        <circle cx="42" cy="42.5" r="1.4" fill={STROKE} />
+        <circle cx="46.5" cy="42.5" r="1.4" fill={STROKE} />
+        <circle cx="42" cy="46.5" r="1.4" fill={STROKE_LIGHT} />
+        <circle cx="46.5" cy="46.5" r="1.4" fill={STROKE_LIGHT} />
+      </svg>
+    ),
+  },
+  {
+    id: 'agricultural-science',
+    label: 'Agricultural Science Plant & Lab',
+    size: 58,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Sprouting botanical leaves */}
+        <path d="M32 34V16" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
+        <path d="M32 24C24 23 19 18 20 12C26 11 31 15 32 24Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M32 21C40 20 45 15 44 9C38 8 33 12 32 21Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" strokeLinejoin="round" />
+        {/* Soil / nutrient testing dish */}
+        <path d="M16 36H48L44 53H20L16 36Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        <path d="M13 36H51" stroke={STROKE} strokeWidth="2" strokeLinecap="round" />
+        {/* Water / soil sample droplet */}
+        <path d="M32 41C32 41 28 45.5 28 47.8C28 49.8 29.8 51.2 32 51.2C34.2 51.2 36 49.8 36 47.8C36 45.5 32 41 32 41Z" stroke={STROKE_LIGHT} strokeWidth="1.4" />
+      </svg>
+    ),
+  },
+  {
+    id: 'hearing-care',
+    label: 'Hearing Care & Audiology Aid',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Anatomical ear silhouette */}
+        <path
+          d="M20 26C20 16 27 10 35 10C43 10 49 16 49 25C49 32 44 37 41 42C39 46 38 52 32 53C27 54 23 50 23 45"
+          stroke={STROKE}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+        />
+        <path d="M27 25C27 19.5 31 16.5 35.5 16.5C39.5 16.5 42 19.5 42 24C42 29 36 31 35 36" stroke={STROKE_LIGHT} strokeWidth="1.5" strokeLinecap="round" />
+        {/* Behind-the-ear hearing device & ear mold */}
+        <path d="M47 16C52 19 54 26 52 33L46 37" stroke={STROKE} strokeWidth="2.1" strokeLinecap="round" />
+        <circle cx="34" cy="37" r="3" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.6" />
+        {/* Acoustic sound waves */}
+        <path d="M13 24C11 28 11 33 13 37M9 21C6 27 6 34 9 40" stroke={STROKE_LIGHT} strokeWidth="1.4" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'ecg-monitor',
+    label: 'ECG Vital Signs Monitor',
+    size: 58,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        <rect x="8" y="12" width="48" height="34" rx="4" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.9" />
+        <rect x="13" y="17" width="38" height="22" rx="2" fill="white" stroke={STROKE_LIGHT} strokeWidth="1.3" />
+        {/* PQRST ECG waveform */}
+        <path
+          d="M15 29H22L25 25L28 33L32 20L36 35L39 27L42 29H49"
+          stroke={STROKE}
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        {/* Monitor stand */}
+        <path d="M26 46V52M38 46V52M20 52H44" stroke={STROKE} strokeWidth="1.9" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'orthopedic-brace',
+    label: 'Orthopedic Support Brace',
+    size: 54,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Main ergonomic knee/limb support sleeve */}
+        <path d="M21 10H43L40 54H24L21 10Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
+        {/* Patella support ring */}
+        <circle cx="32" cy="32" r="5.5" fill="white" stroke={STROKE} strokeWidth="1.6" />
+        {/* Dual velcro stabilization straps */}
+        <rect x="18" y="16" width="28" height="5" rx="2" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        <rect x="19" y="43" width="26" height="5" rx="2" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.5" />
+        {/* Hinged lateral bars */}
+        <path d="M18 22V42M46 22V42" stroke={STROKE_LIGHT} strokeWidth="1.5" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'safety-goggles',
+    label: 'Laboratory Safety Goggles',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Wrap-around protective lens frame */}
+        <path
+          d="M8 24C8 20.5 11 18 15 18H49C53 18 56 20.5 56 24V37C56 41.5 52 45 47 45H40C37 45 35.5 42 32 42C28.5 42 27 45 24 45H17C12 45 8 41.5 8 37V24Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.9"
+          strokeLinejoin="round"
+        />
+        {/* Lens reflections */}
+        <path d="M15 24L22 24M14 28L19 28M38 24L45 24M37 28L42 28" stroke={STROKE_LIGHT} strokeWidth="1.4" strokeLinecap="round" />
+        {/* Elastic strap loops */}
+        <path d="M8 27H4V35H8M56 27H60V35H56" stroke={STROKE} strokeWidth="1.6" strokeLinejoin="round" />
+      </svg>
+    ),
+  },
+  {
+    id: 'reagent-bottle',
+    label: 'Lab Reagent Dropper Bottle',
+    size: 56,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Dropper bulb & cap */}
+        <path d="M27 12C27 8.5 37 8.5 37 12V17H27V12Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
+        <rect x="24" y="17" width="16" height="5" rx="1" stroke={STROKE} strokeWidth="1.6" />
+        {/* Reagent bottle body */}
+        <path
+          d="M25 22L19 29V52C19 54 20.8 55.5 23 55.5H41C43.2 55.5 45 54 45 52V29L39 22H25Z"
+          fill={FILL_SOFT}
+          stroke={STROKE}
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        {/* Chemical label & hazard/reagent diamond */}
+        <rect x="23" y="34" width="18" height="14" rx="1.5" fill="white" stroke={STROKE} strokeWidth="1.3" />
+        <path d="M32 37L36 41L32 45L28 41L32 37Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.3" />
+      </svg>
+    ),
+  },
+  {
+    id: 'bunsen-burner',
+    label: 'Laboratory Bunsen Burner',
+    size: 58,
+    render: () => (
+      <svg viewBox="0 0 64 64" fill="none" className="h-full w-full">
+        {/* Outer & inner flame */}
+        <path d="M32 7C37 13 38.5 18 37 22C35.8 25 28.2 25 27 22C25.5 18 27 13 32 7Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" strokeLinejoin="round" />
+        <path d="M32 14C34 17 34.5 20 32 22C29.5 20 30 17 32 14Z" stroke={STROKE_LIGHT} strokeWidth="1.3" />
+        {/* Burner barrel & air collar */}
+        <rect x="29" y="25" width="6" height="23" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.7" />
+        <rect x="27" y="42" width="10" height="4" rx="1" stroke={STROKE} strokeWidth="1.5" />
+        {/* Gas inlet arm & weighted base */}
+        <path d="M37 44H49" stroke={STROKE} strokeWidth="1.8" strokeLinecap="round" />
+        <path d="M18 54L23 48H41L46 54H18Z" fill={FILL_SOFT} stroke={STROKE} strokeWidth="1.8" strokeLinejoin="round" />
       </svg>
     ),
   },

@@ -9,6 +9,7 @@ import {
   Mail,
   Menu,
   X,
+  ChevronLeft,
   ChevronRight,
   LayoutDashboard,
   LogOut,
@@ -59,6 +60,13 @@ export const Header: React.FC = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const categoryBarRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollCategoryBar = (direction: -1 | 1) => {
+    const el = categoryBarRef.current;
+    if (!el) return;
+    el.scrollBy({ left: direction * 280, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const measure = () => {
@@ -467,25 +475,46 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Dynamic Category Navigation Bar */}
+      {/* Dynamic Category Navigation Bar with visible horizontal scroll line */}
       {categories.length > 0 && (
         <div className="hidden border-t border-brand-slate-light/60 bg-white lg:block">
-          <div className="container-page no-scrollbar flex items-center gap-1 overflow-x-auto py-1.5">
-            <Link
-              to="/products"
-              className="shrink-0 rounded px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-primary-tint"
+          <div className="container-page flex items-center gap-1.5 py-1.5">
+            <button
+              type="button"
+              onClick={() => scrollCategoryBar(-1)}
+              aria-label="Scroll categories left"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-brand-slate-light/80 bg-white text-brand-slate transition-colors hover:border-brand-primary hover:text-brand-primary"
             >
-              All Equipment
-            </Link>
-            {categories.map((cat) => (
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <div
+              ref={categoryBarRef}
+              className="category-scrollbar flex flex-1 items-center gap-1 overflow-x-auto pb-1.5 pt-0.5"
+            >
               <Link
-                key={cat._id}
-                to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                className="shrink-0 rounded px-3 py-1.5 text-xs font-medium text-brand-body transition-colors hover:bg-brand-primary-tint hover:text-brand-primary"
+                to="/products"
+                className="shrink-0 rounded px-3 py-1.5 text-xs font-semibold text-brand-primary hover:bg-brand-primary-tint"
               >
-                {cat.name}
+                All Equipment
               </Link>
-            ))}
+              {categories.map((cat) => (
+                <Link
+                  key={cat._id}
+                  to={`/products?category=${encodeURIComponent(cat.slug)}`}
+                  className="shrink-0 rounded px-3 py-1.5 text-xs font-medium text-brand-body transition-colors hover:bg-brand-primary-tint hover:text-brand-primary"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => scrollCategoryBar(1)}
+              aria-label="Scroll categories right"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-brand-slate-light/80 bg-white text-brand-slate transition-colors hover:border-brand-primary hover:text-brand-primary"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       )}

@@ -83,3 +83,27 @@
 .marquee-wrap:hover .animate-marquee-ltr {
   animation-play-state: paused;
 }
+
+/* Visible sleek horizontal scrollbar under the desktop category navigation line */
+.category-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #1C6375 #E6ECEE;
+}
+
+.category-scrollbar::-webkit-scrollbar {
+  height: 6px;
+}
+
+.category-scrollbar::-webkit-scrollbar-track {
+  background: #E6ECEE;
+  border-radius: 9999px;
+}
+
+.category-scrollbar::-webkit-scrollbar-thumb {
+  background: #1C6375;
+  border-radius: 9999px;
+}
+
+.category-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #144B59;
+}
