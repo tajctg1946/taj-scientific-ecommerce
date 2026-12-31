@@ -84,18 +84,19 @@
   animation-play-state: paused;
 }
 
-/* Visible sleek horizontal scrollbar under the desktop category navigation line */
-.category-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #1C6375 #E6ECEE;
+/* Ultra-lean horizontal scroll line under the desktop category navigation bar */
+.category-scrollbar::-webkit-scrollbar {
+  height: 3px;
 }
 
-.category-scrollbar::-webkit-scrollbar {
-  height: 6px;
+.category-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .category-scrollbar::-webkit-scrollbar-track {
-  background: #E6ECEE;
+  background: #EDF2F4;
   border-radius: 9999px;
 }
 
@@ -106,4 +107,11 @@
 
 .category-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #144B59;
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .category-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #1C6375 #EDF2F4;
+  }
 }
