@@ -149,7 +149,10 @@ export const createOrder = asyncHandler(async (req, res) => {
     }
 
     const unitPrice =
-      product.discountPrice !== null && product.discountPrice !== undefined && product.discountPrice < product.price
+      product.discountPrice !== null &&
+      product.discountPrice !== undefined &&
+      product.discountPrice > 0 &&
+      product.discountPrice < product.price
         ? product.discountPrice
         : product.price;
     const primaryImage = product.images?.find((img) => img.isPrimary)?.url || product.images?.[0]?.url || '';

@@ -30,9 +30,18 @@ export function formatDateTime(dateStr?: string): string {
   });
 }
 
+export function hasValidDiscount(price: number, discountPrice?: number | null): boolean {
+  return (
+    discountPrice !== null &&
+    discountPrice !== undefined &&
+    Number(discountPrice) > 0 &&
+    Number(discountPrice) < Number(price)
+  );
+}
+
 export function getEffectivePrice(price: number, discountPrice?: number | null): number {
-  if (discountPrice !== null && discountPrice !== undefined && discountPrice >= 0 && discountPrice < price) {
-    return discountPrice;
+  if (hasValidDiscount(price, discountPrice)) {
+    return Number(discountPrice);
   }
   return price;
 }

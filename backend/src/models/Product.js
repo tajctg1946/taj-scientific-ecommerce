@@ -161,7 +161,7 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.virtual('effectivePrice').get(function () {
-  if (this.discountPrice !== null && this.discountPrice !== undefined && this.discountPrice >= 0 && this.discountPrice < this.price) {
+  if (this.discountPrice !== null && this.discountPrice !== undefined && this.discountPrice > 0 && this.discountPrice < this.price) {
     return this.discountPrice;
   }
   return this.price;

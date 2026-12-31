@@ -1,6 +1,7 @@
 import WebsiteSettings from '../models/WebsiteSettings.js';
 import FAQ from '../models/FAQ.js';
 import Category from '../models/Category.js';
+import Product from '../models/Product.js';
 import { slugify } from '../utils/slugify.js';
 
 export const DEFAULT_PRODUCT_CATEGORIES = [
@@ -345,6 +346,16 @@ export async function seedInitialCategories() {
 
   if (createdCount > 0) {
     console.log(`[Seed] Added ${createdCount} initial product categories.`);
+  }
+}
+
+export async function cleanupZeroDiscountPrices() {
+  const res = await Product.updateMany(
+    { discountPrice: { $lte: 0 } },
+    { $set: { discountPrice: null } }
+  );
+  if (res.modifiedCount > 0) {
+    console.log(`[Migration] Cleared invalid 0 discountPrice on ${res.modifiedCount} product(s).`);
   }
 }
 

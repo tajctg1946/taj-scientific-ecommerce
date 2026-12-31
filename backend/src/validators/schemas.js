@@ -183,7 +183,14 @@ export const productSchema = z
       .optional()
       .default([]),
     price: z.coerce.number().min(0, 'Selling price must be 0 or greater.'),
-    discountPrice: z.union([z.coerce.number().min(0), z.null(), z.literal('')]).optional(),
+    discountPrice: z
+      .preprocess((val) => {
+        if (val === '' || val === null || val === undefined) return null;
+        const num = Number(val);
+        if (Number.isNaN(num)) return val;
+        return num <= 0 ? null : num;
+      }, z.number().positive('Discounted price must be greater than 0.').nullable())
+      .optional(),
     stock: z.coerce.number().int().min(0, 'Stock quantity cannot be negative.'),
     lowStockThreshold: z.coerce.number().int().min(0).optional().default(5),
     availabilityStatus: z.enum(['in_stock', 'out_of_stock', 'preorder', 'discontinued']).optional().default('in_stock'),

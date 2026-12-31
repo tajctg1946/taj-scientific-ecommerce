@@ -193,7 +193,10 @@ export const adminCreateProduct = asyncHandler(async (req, res) => {
   data.sku = data.sku.toUpperCase();
   data.brand = data.brand || undefined;
   data.discountPrice =
-    data.discountPrice === '' || data.discountPrice === undefined || data.discountPrice === null
+    data.discountPrice === '' ||
+    data.discountPrice === undefined ||
+    data.discountPrice === null ||
+    Number(data.discountPrice) <= 0
       ? null
       : Number(data.discountPrice);
 
@@ -225,7 +228,12 @@ export const adminUpdateProduct = asyncHandler(async (req, res) => {
   if ('brand' in data) data.brand = data.brand || undefined;
   if ('discountPrice' in data) {
     data.discountPrice =
-      data.discountPrice === '' || data.discountPrice === null ? null : Number(data.discountPrice);
+      data.discountPrice === '' ||
+      data.discountPrice === undefined ||
+      data.discountPrice === null ||
+      Number(data.discountPrice) <= 0
+        ? null
+        : Number(data.discountPrice);
   }
 
   Object.assign(product, data);

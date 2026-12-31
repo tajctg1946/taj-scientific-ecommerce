@@ -39,7 +39,10 @@ async function buildHydratedCart(userId) {
     }
 
     const effectivePrice =
-      product.discountPrice !== null && product.discountPrice !== undefined && product.discountPrice < product.price
+      product.discountPrice !== null &&
+      product.discountPrice !== undefined &&
+      product.discountPrice > 0 &&
+      product.discountPrice < product.price
         ? product.discountPrice
         : product.price;
 

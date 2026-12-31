@@ -18,7 +18,7 @@ import api from '../services/api';
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
-import { formatBDT, getAvailabilityLabel, getEffectivePrice } from '../utils/format';
+import { formatBDT, getAvailabilityLabel, getEffectivePrice, hasValidDiscount } from '../utils/format';
 import { ProductCard } from '../components/catalog/ProductCard';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -95,8 +95,7 @@ export const ProductDetailPage: React.FC = () => {
   const categoryObj = typeof product.category === 'object' && product.category !== null ? product.category : null;
   const brandObj = typeof product.brand === 'object' && product.brand !== null ? product.brand : null;
   const effectivePrice = getEffectivePrice(product.price, product.discountPrice);
-  const hasDiscount =
-    product.discountPrice !== null && product.discountPrice !== undefined && product.discountPrice < product.price;
+  const hasDiscount = hasValidDiscount(product.price, product.discountPrice);
   const availability = getAvailabilityLabel(product.availabilityStatus, product.stock);
   const canOrder =
     product.stock > 0 && product.availabilityStatus !== 'out_of_stock' && product.availabilityStatus !== 'discontinued';

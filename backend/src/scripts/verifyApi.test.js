@@ -98,6 +98,22 @@ test('Validation: Product discountPrice must be strictly lower than price', () =
     specifications: [{ group: 'Optics', label: 'Magnification', value: '40x–1000x' }],
   });
   assert.equal(valid.success, true);
+  assert.equal(valid.data.discountPrice, 22500);
+
+  // Blank, null, or 0 discountPrice must normalize to null (never 0 / 100% off)
+  for (const blankVal of ['', null, 0, undefined]) {
+    const noDiscount = productSchema.safeParse({
+      name: 'Aneroid BP Machine',
+      sku: 'SMB01ZJA',
+      description: 'Manual aneroid blood pressure monitor',
+      category: '507f1f77bcf86cd799439011',
+      price: 2400,
+      discountPrice: blankVal,
+      stock: 100,
+    });
+    assert.equal(noDiscount.success, true);
+    assert.equal(noDiscount.data.discountPrice ?? null, null);
+  }
 });
 
 test('Validation: Order schema accepts all 3 payment methods and rejects unknown methods', () => {

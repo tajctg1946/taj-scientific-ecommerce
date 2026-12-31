@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ShoppingCart, Eye, Package } from 'lucide-react';
 import type { Product } from '../../types';
-import { formatBDT, getAvailabilityLabel, getEffectivePrice, getPrimaryImage } from '../../utils/format';
+import { formatBDT, getAvailabilityLabel, getEffectivePrice, getPrimaryImage, hasValidDiscount } from '../../utils/format';
 import { useCart } from '../../context/CartContext';
 
 interface ProductCardProps {
@@ -14,8 +14,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   const { addToCart } = useCart();
   const primaryImage = getPrimaryImage(product.images);
   const effectivePrice = getEffectivePrice(product.price, product.discountPrice);
-  const hasDiscount =
-    product.discountPrice !== null && product.discountPrice !== undefined && product.discountPrice < product.price;
+  const hasDiscount = hasValidDiscount(product.price, product.discountPrice);
   const brandName = typeof product.brand === 'object' && product.brand !== null ? product.brand.name : '';
   const availability = getAvailabilityLabel(product.availabilityStatus, product.stock);
   const canAdd =

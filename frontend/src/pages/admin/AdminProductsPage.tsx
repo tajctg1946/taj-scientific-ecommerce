@@ -16,7 +16,7 @@ import api from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import { useSite } from '../../context/SiteContext';
 import type { Brand, Category, Product, ProductImage, ProductSpecification } from '../../types';
-import { extractErrorMessage, formatBDT, getPrimaryImage } from '../../utils/format';
+import { extractErrorMessage, formatBDT, getEffectivePrice, getPrimaryImage, hasValidDiscount } from '../../utils/format';
 
 interface ProductFormState {
   _id?: string;
@@ -133,7 +133,7 @@ export const AdminProductsPage: React.FC = () => {
       countryOfOrigin: p.countryOfOrigin || 'China',
       images: p.images || [],
       price: String(p.price),
-      discountPrice: p.discountPrice !== null && p.discountPrice !== undefined ? String(p.discountPrice) : '',
+      discountPrice: hasValidDiscount(p.price, p.discountPrice) ? String(p.discountPrice) : '',
       stock: String(p.stock),
       lowStockThreshold: String(p.lowStockThreshold ?? 5),
       availabilityStatus: p.availabilityStatus,
@@ -221,7 +221,10 @@ export const AdminProductsPage: React.FC = () => {
         countryOfOrigin: form.countryOfOrigin,
         images: form.images,
         price: Number(form.price),
-        discountPrice: form.discountPrice === '' ? null : Number(form.discountPrice),
+        discountPrice:
+          !form.discountPrice.trim() || Number(form.discountPrice) <= 0
+            ? null
+            : Number(form.discountPrice),
         stock: Number(form.stock),
         lowStockThreshold: Number(form.lowStockThreshold || 5),
         availabilityStatus: form.availabilityStatus,
@@ -348,8 +351,10 @@ export const AdminProductsPage: React.FC = () => {
                         <p className="text-[11px] text-brand-slate">{brandName}</p>
                       </td>
                       <td className="px-4 py-3 tabular-nums">
-                        <p className="font-bold text-brand-primary">{formatBDT(p.discountPrice ?? p.price)}</p>
-                        {p.discountPrice !== null && p.discountPrice !== undefined && (
+                        <p className="font-bold text-brand-primary">
+                          {formatBDT(getEffectivePrice(p.price, p.discountPrice))}
+                        </p>
+                        {hasValidDiscount(p.price, p.discountPrice) && (
                           <p className="text-[11px] text-brand-slate line-through">{formatBDT(p.price)}</p>
                         )}
                       </td>

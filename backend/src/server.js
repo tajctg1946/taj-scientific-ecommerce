@@ -6,6 +6,7 @@ import {
   getOrCreateSettings,
   seedInitialFaqsIfEmpty,
   seedInitialCategories,
+  cleanupZeroDiscountPrices,
 } from './services/settingsService.js';
 
 async function startServer() {
@@ -15,6 +16,7 @@ async function startServer() {
     await getOrCreateSettings();
     await seedInitialFaqsIfEmpty();
     await seedInitialCategories();
+    await cleanupZeroDiscountPrices();
     await ensureInitialAdmin();
 
     const app = createApp();
