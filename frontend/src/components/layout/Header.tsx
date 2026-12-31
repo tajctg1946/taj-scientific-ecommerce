@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Search,
@@ -13,6 +13,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
+import { SearchBarCashMemoWatermark } from './CashMemoWatermark';
 import {
   PredictiveSearchDropdown,
   useSearchPredictions,
@@ -27,6 +28,9 @@ export const Header: React.FC = () => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { cart, setDrawerOpen } = useCart();
   const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const isAllCategoriesProductsPage =
+    pathname === '/products' && !new URLSearchParams(search).get('category');
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [topBannerVisible, setTopBannerVisible] = useState(true);
@@ -301,8 +305,9 @@ export const Header: React.FC = () => {
       </div>
 
       {/* Prominent Search Bar Row */}
-      <div className="border-t border-brand-slate-light/70 bg-white py-2.5">
-        <div className="container-page" ref={searchBoxRef}>
+      <div className="relative border-t border-brand-slate-light/70 bg-white py-2.5">
+        {isAllCategoriesProductsPage && <SearchBarCashMemoWatermark />}
+        <div className="container-page relative z-10" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">
             <div className="flex overflow-hidden rounded-md border border-brand-slate-light bg-white shadow-sm focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15">
               <div className="flex items-center pl-3.5 text-brand-slate">
