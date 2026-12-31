@@ -21,7 +21,6 @@ import api from '../services/api';
 import type { Product } from '../types';
 import { useCart } from '../context/CartContext';
 import { useSite } from '../context/SiteContext';
-import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import {
   extractErrorMessage,
@@ -37,7 +36,6 @@ export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
   const { addToCart, busyItemIds } = useCart();
   const { settings } = useSite();
-  const { user } = useAuth();
   const toast = useToast();
 
   const [product, setProduct] = useState<Product | null>(null);
@@ -54,12 +52,6 @@ export const ProductDetailPage: React.FC = () => {
   const [reqNote, setReqNote] = useState('');
   const [submittingReq, setSubmittingReq] = useState(false);
   const [reqSubmitted, setReqSubmitted] = useState(false);
-
-  useEffect(() => {
-    if (user?.name && !reqName) setReqName(user.name);
-    if (user?.phone && !reqPhone) setReqPhone(user.phone);
-    if (user?.email && !reqEmail) setReqEmail(user.email);
-  }, [user, reqName, reqPhone, reqEmail]);
 
   useEffect(() => {
     let active = true;
@@ -408,7 +400,7 @@ export const ProductDetailPage: React.FC = () => {
                     </div>
                   </div>
                 ) : (
-                  <form onSubmit={handleStockRequestSubmit} className="mt-4 space-y-3">
+                  <form onSubmit={handleStockRequestSubmit} autoComplete="off" className="mt-4 space-y-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
                         <label className="block text-[11px] font-semibold text-brand-charcoal">

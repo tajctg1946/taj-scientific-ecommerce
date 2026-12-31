@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import api from '../../services/api';
 import { useSite } from '../../context/SiteContext';
-import { useAuth } from '../../context/AuthContext';
 import { getPrimaryPhone } from '../../utils/format';
 import type { ChatSession } from '../../types';
 
@@ -63,7 +62,6 @@ const WHATSAPP_PRESETS = [
 
 export const FloatingChatWidget: React.FC = () => {
   const { settings } = useSite();
-  const { user } = useAuth();
 
   const [open, setOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'whatsapp' | 'live'>('whatsapp');
@@ -87,12 +85,6 @@ export const FloatingChatWidget: React.FC = () => {
   const [closingSession, setClosingSession] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
-
-  // Pre-fill customer name/phone when signed in
-  useEffect(() => {
-    if (user?.name && !nameInput) setNameInput(user.name);
-    if (user?.phone && !phoneInput) setPhoneInput(user.phone);
-  }, [user, nameInput, phoneInput]);
 
   // Restore any active 10-minute session from sessionStorage on mount
   useEffect(() => {
@@ -424,7 +416,7 @@ export const FloatingChatWidget: React.FC = () => {
               </div>
             ) : !session ? (
               /* Start 10-Min Temporary Live Chat Form */
-              <form onSubmit={handleStartTempSession} className="space-y-3.5 bg-brand-surface/50 p-4">
+              <form onSubmit={handleStartTempSession} autoComplete="off" className="space-y-3.5 bg-brand-surface/50 p-4">
                 <div className="rounded-xl border border-brand-gold/40 bg-brand-gold-tint/60 p-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-brand-gold-dark">
                     <Clock className="h-4 w-4 shrink-0" />
