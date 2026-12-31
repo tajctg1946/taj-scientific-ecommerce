@@ -59,6 +59,60 @@ export const Header: React.FC = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searching, setSearching] = useState(false);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const categoryBarRef = useRef<HTMLDivElement | null>(null);
+  const catDragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
+  const [isCategoryDragging, setIsCategoryDragging] = useState(false);
+
+  const handleCategoryMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    const el = categoryBarRef.current;
+    if (!el) return;
+    catDragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      moved: false,
+    };
+    setIsCategoryDragging(true);
+  };
+
+  useEffect(() => {
+    const onMouseMove = (e: MouseEvent) => {
+      const state = catDragStateRef.current;
+      if (!state.active) return;
+      const el = categoryBarRef.current;
+      if (!el) return;
+      const dx = e.clientX - state.startX;
+      if (Math.abs(dx) > 4) {
+        state.moved = true;
+      }
+      el.scrollLeft = state.startScrollLeft - dx;
+    };
+
+    const onMouseUp = () => {
+      if (!catDragStateRef.current.active) return;
+      catDragStateRef.current.active = false;
+      setIsCategoryDragging(false);
+      // Reset moved flag after the click phase completes
+      window.setTimeout(() => {
+        catDragStateRef.current.moved = false;
+      }, 0);
+    };
+
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('mouseup', onMouseUp);
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, []);
+
+  const handleCategoryClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (catDragStateRef.current.moved) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
 
   useEffect(() => {
     const measure = () => {
@@ -467,14 +521,24 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Dynamic Category Navigation Bar with lean horizontal scroll line */}
+      {/* Dynamic Category Navigation Bar (grab-and-drag horizontal scroll, no visible scrollbar) */}
       {categories.length > 0 && (
         <div className="hidden border-t border-brand-slate-light/60 bg-white lg:block">
           <div className="container-page py-1">
-            <div className="category-scrollbar flex items-center gap-1.5 overflow-x-auto pb-1">
+            <div
+              ref={categoryBarRef}
+              onMouseDown={handleCategoryMouseDown}
+              onClickCapture={handleCategoryClickCapture}
+              className={`no-scrollbar flex select-none items-center gap-1.5 overflow-x-auto py-0.5 ${
+                isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'
+              }`}
+            >
               <Link
                 to="/products"
-                className="shrink-0 rounded px-2.5 py-1 text-sm font-semibold leading-tight text-brand-primary hover:bg-brand-primary-tint"
+                draggable={false}
+                className={`shrink-0 rounded px-2.5 py-1 text-sm font-semibold leading-tight text-brand-primary hover:bg-brand-primary-tint ${
+                  isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'
+                }`}
               >
                 All Equipment
               </Link>
@@ -482,7 +546,10 @@ export const Header: React.FC = () => {
                 <Link
                   key={cat._id}
                   to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                  className="shrink-0 rounded px-2.5 py-1 text-sm font-medium leading-tight text-brand-body transition-colors hover:bg-brand-primary-tint hover:text-brand-primary"
+                  draggable={false}
+                  className={`shrink-0 rounded px-2.5 py-1 text-sm font-medium leading-tight text-brand-body transition-colors hover:bg-brand-primary-tint hover:text-brand-primary ${
+                    isCategoryDragging ? 'cursor-grabbing' : 'cursor-grab'
+                  }`}
                 >
                   {cat.name}
                 </Link>
