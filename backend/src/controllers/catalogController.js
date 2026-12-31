@@ -223,8 +223,8 @@ export const searchAutocomplete = asyncHandler(async (req, res) => {
   const regex = new RegExp(escapeRegex(q), 'i');
 
   const [categories, brands] = await Promise.all([
-    Category.find({ isActive: true, name: regex }).select('name slug').sort({ displayOrder: 1 }).limit(4).lean(),
-    Brand.find({ isActive: true, name: regex }).select('name slug logo').sort({ displayOrder: 1 }).limit(4).lean(),
+    Category.find({ isActive: true, name: regex }).select('name slug').sort({ displayOrder: 1 }).limit(6).lean(),
+    Brand.find({ isActive: true, name: regex }).select('name slug logo').sort({ displayOrder: 1 }).limit(5).lean(),
   ]);
 
   const productOr = [
@@ -232,16 +232,18 @@ export const searchAutocomplete = asyncHandler(async (req, res) => {
     { sku: regex },
     { instrumentType: regex },
     { manufacturer: regex },
+    { subcategory: regex },
+    { shortDescription: regex },
   ];
   if (categories.length) productOr.push({ category: { $in: categories.map((c) => c._id) } });
   if (brands.length) productOr.push({ brand: { $in: brands.map((b) => b._id) } });
 
   const products = await Product.find({ isPublished: true, $or: productOr })
-    .select('name slug sku price discountPrice images availabilityStatus stock')
+    .select('name slug sku price discountPrice images availabilityStatus stock manufacturer')
     .populate('brand', 'name slug')
     .populate('category', 'name slug')
     .sort({ isFeatured: -1, createdAt: -1 })
-    .limit(6)
+    .limit(8)
     .lean();
 
   res.json({

@@ -9,34 +9,17 @@ import {
   Mail,
   Menu,
   X,
-  ChevronRight,
   LayoutDashboard,
   LogOut,
-  Package,
-  Tag,
-  Layers,
 } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
+import {
+  PredictiveSearchDropdown,
+  useSearchPredictions,
+} from '../catalog/PredictiveSearchDropdown';
 import { useSite } from '../../context/SiteContext';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
-import api from '../../services/api';
-import { formatBDT, getEffectivePrice, getPrimaryImage } from '../../utils/format';
-
-interface AutocompleteResult {
-  products: Array<{
-    _id: string;
-    name: string;
-    slug: string;
-    sku: string;
-    price: number;
-    discountPrice?: number | null;
-    images?: Array<{ url: string; isPrimary?: boolean }>;
-    brand?: { name: string };
-  }>;
-  categories: Array<{ _id: string; name: string; slug: string }>;
-  brands: Array<{ _id: string; name: string; slug: string }>;
-}
 
 export const Header: React.FC = () => {
   const { settings, categories } = useSite();
@@ -52,9 +35,8 @@ export const Header: React.FC = () => {
   const scrollAnchorYRef = useRef(0);
   const lastDirectionRef = useRef<'up' | 'down' | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [suggestions, setSuggestions] = useState<AutocompleteResult | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searching, setSearching] = useState(false);
+  const { suggestions, searching } = useSearchPredictions(searchTerm);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
   const categoryBarRef = useRef<HTMLDivElement | null>(null);
   const catDragStateRef = useRef({ active: false, startX: 0, startScrollLeft: 0, moved: false });
@@ -171,43 +153,13 @@ export const Header: React.FC = () => {
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  useEffect(() => {
-    const q = searchTerm.trim();
-    if (q.length < 1) {
-      setSuggestions(null);
-      return;
-    }
-
-    const timer = window.setTimeout(async () => {
-      setSearching(true);
-      try {
-        const { data } = await api.get('/products/autocomplete', { params: { q } });
-        setSuggestions({
-          products: data.products || [],
-          categories: data.categories || [],
-          brands: data.brands || [],
-        });
-      } catch {
-        setSuggestions({ products: [], categories: [], brands: [] });
-      } finally {
-        setSearching(false);
-      }
-    }, 220);
-
-    return () => window.clearTimeout(timer);
-  }, [searchTerm]);
-
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSearchSubmit = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     const q = searchTerm.trim();
     setSearchOpen(false);
     setMobileMenuOpen(false);
     navigate(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
   };
-
-  const hasAnySuggestion =
-    suggestions &&
-    (suggestions.products.length > 0 || suggestions.categories.length > 0 || suggestions.brands.length > 0);
 
   return (
     <header
@@ -355,6 +307,9 @@ export const Header: React.FC = () => {
                 type="text"
                 value={searchTerm}
                 onFocus={() => setSearchOpen(true)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setSearchOpen(false);
+                }}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setSearchOpen(true);
@@ -368,7 +323,7 @@ export const Header: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setSearchTerm('');
-                    setSuggestions(null);
+                    setSearchOpen(false);
                   }}
                   className="px-2 text-brand-slate hover:text-brand-charcoal"
                   aria-label="Clear search"
@@ -384,129 +339,28 @@ export const Header: React.FC = () => {
               </button>
             </div>
 
-            {/* Live Autocomplete Dropdown */}
-            <AnimatePresence>
-              {searchOpen && searchTerm.trim().length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 4 }}
-                  transition={{ duration: 0.15 }}
-                  className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[420px] overflow-y-auto rounded-lg border border-brand-slate-light bg-white shadow-xl"
-                >
-                  {searching ? (
-                    <div className="px-4 py-6 text-center text-sm text-brand-slate">Searching catalogue...</div>
-                  ) : !hasAnySuggestion ? (
-                    <div className="px-4 py-6 text-center">
-                      <p className="text-sm font-medium text-brand-charcoal">
-                        No matching equipment found for &ldquo;{searchTerm.trim()}&rdquo;
-                      </p>
-                      <p className="mt-1 text-xs text-brand-slate">
-                        Try searching by another keyword, SKU code, or contact us for special equipment sourcing.
-                      </p>
-                      <Link
-                        to="/contact"
-                        onClick={() => setSearchOpen(false)}
-                        className="mt-3 inline-flex text-xs font-semibold text-brand-primary hover:underline"
-                      >
-                        Request product enquiry &rarr;
-                      </Link>
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-brand-slate-light/60">
-                      {suggestions.categories.length > 0 && (
-                        <div className="p-3">
-                          <p className="mb-1.5 flex items-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-brand-slate">
-                            <Layers className="h-3.5 w-3.5" /> Categories
-                          </p>
-                          <div className="flex flex-wrap gap-1.5 px-1">
-                            {suggestions.categories.map((cat) => (
-                              <Link
-                                key={cat._id}
-                                to={`/products?category=${encodeURIComponent(cat.slug)}`}
-                                onClick={() => setSearchOpen(false)}
-                                className="rounded-md border border-brand-slate-light bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-charcoal hover:border-brand-primary hover:text-brand-primary"
-                              >
-                                {cat.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {suggestions.brands.length > 0 && (
-                        <div className="p-3">
-                          <p className="mb-1.5 flex items-center gap-1.5 px-2 text-[11px] font-semibold uppercase tracking-wider text-brand-slate">
-                            <Tag className="h-3.5 w-3.5" /> Brands
-                          </p>
-                          <div className="flex flex-wrap gap-1.5 px-1">
-                            {suggestions.brands.map((brand) => (
-                              <Link
-                                key={brand._id}
-                                to={`/products?brand=${encodeURIComponent(brand.slug)}`}
-                                onClick={() => setSearchOpen(false)}
-                                className="rounded-md border border-brand-slate-light bg-brand-surface px-2.5 py-1 text-xs font-medium text-brand-charcoal hover:border-brand-primary hover:text-brand-primary"
-                              >
-                                {brand.name}
-                              </Link>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {suggestions.products.length > 0 && (
-                        <div className="p-2">
-                          <p className="mb-1 px-2 text-[11px] font-semibold uppercase tracking-wider text-brand-slate">
-                            Matching Products
-                          </p>
-                          <ul>
-                            {suggestions.products.map((prod) => {
-                              const thumb = getPrimaryImage(prod.images);
-                              const price = getEffectivePrice(prod.price, prod.discountPrice);
-                              return (
-                                <li key={prod._id}>
-                                  <Link
-                                    to={`/products/${prod.slug}`}
-                                    onClick={() => setSearchOpen(false)}
-                                    className="flex items-center gap-3 rounded-md px-2.5 py-2 transition-colors hover:bg-brand-primary-tint/60"
-                                  >
-                                    <div className="h-11 w-11 shrink-0 overflow-hidden rounded border border-brand-slate-light/70 bg-brand-surface p-1">
-                                      {thumb ? (
-                                        <img src={thumb} alt={prod.name} className="h-full w-full object-contain" />
-                                      ) : (
-                                        <Package className="h-full w-full p-1.5 text-brand-slate/50" />
-                                      )}
-                                    </div>
-                                    <div className="min-w-0 flex-1">
-                                      <p className="truncate text-sm font-medium text-brand-charcoal">{prod.name}</p>
-                                      <p className="text-xs text-brand-slate">
-                                        SKU: {prod.sku}
-                                        {prod.brand?.name ? ` • ${prod.brand.name}` : ''}
-                                      </p>
-                                    </div>
-                                    <span className="shrink-0 text-sm font-bold text-brand-primary tabular-nums">
-                                      {formatBDT(price)}
-                                    </span>
-                                  </Link>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                          <button
-                            type="button"
-                            onClick={handleSearchSubmit}
-                            className="mt-1 flex w-full items-center justify-center gap-1 rounded-md py-2 text-xs font-semibold text-brand-primary hover:bg-brand-primary-tint/50"
-                          >
-                            View all results for &ldquo;{searchTerm.trim()}&rdquo;
-                            <ChevronRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {/* Live Per-Letter Predictive Search Dropdown */}
+            <PredictiveSearchDropdown
+              open={searchOpen}
+              query={searchTerm}
+              suggestions={suggestions}
+              searching={searching}
+              onSelectCategory={(slug) => {
+                setSearchOpen(false);
+                setMobileMenuOpen(false);
+                navigate(`/products?category=${encodeURIComponent(slug)}`);
+              }}
+              onSelectBrand={(slug) => {
+                setSearchOpen(false);
+                setMobileMenuOpen(false);
+                navigate(`/products?brand=${encodeURIComponent(slug)}`);
+              }}
+              onSelectProduct={() => {
+                setSearchOpen(false);
+                setMobileMenuOpen(false);
+              }}
+              onSubmitQuery={() => handleSearchSubmit()}
+            />
           </form>
         </div>
       </div>

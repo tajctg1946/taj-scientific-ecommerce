@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SlidersHorizontal, X, ChevronLeft, ChevronRight, ChevronDown, Search } from 'lucide-react';
@@ -6,6 +6,10 @@ import api from '../services/api';
 import { useSite } from '../context/SiteContext';
 import type { PaginationMeta, Product } from '../types';
 import { ProductCard } from '../components/catalog/ProductCard';
+import {
+  PredictiveSearchDropdown,
+  useSearchPredictions,
+} from '../components/catalog/PredictiveSearchDropdown';
 import { ProductCardSkeleton } from '../components/ui/Skeleton';
 import { EmptyState } from '../components/ui/EmptyState';
 
@@ -31,6 +35,20 @@ export const ProductsPage: React.FC = () => {
   const [localMin, setLocalMin] = useState(minPrice);
   const [localMax, setLocalMax] = useState(maxPrice);
   const [localSearch, setLocalSearch] = useState(q);
+  const [sidebarSearchOpen, setSidebarSearchOpen] = useState(false);
+  const sidebarSearchRef = useRef<HTMLDivElement | null>(null);
+  const { suggestions: sidebarSuggestions, searching: sidebarSearching } =
+    useSearchPredictions(localSearch);
+
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (sidebarSearchRef.current && !sidebarSearchRef.current.contains(e.target as Node)) {
+        setSidebarSearchOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    return () => document.removeEventListener('mousedown', onOutside);
+  }, []);
 
   useEffect(() => {
     setLocalMin(minPrice);
@@ -102,30 +120,91 @@ export const ProductsPage: React.FC = () => {
 
   const FilterPanel = (
     <div className="space-y-6">
-      {/* Search within catalogue */}
-      <div>
+      {/* Search within catalogue (Live Per-Letter Predictions) */}
+      <div ref={sidebarSearchRef} className="relative">
         <label className="block text-xs font-bold uppercase tracking-wider text-brand-slate">
           Keyword / SKU
         </label>
         <form
           onSubmit={(e) => {
             e.preventDefault();
+            setSidebarSearchOpen(false);
             updateParam('q', localSearch.trim());
             setMobileFiltersOpen(false);
           }}
           className="mt-2 flex gap-1.5"
         >
-          <input
-            type="text"
-            value={localSearch}
-            onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Name, model, SKU..."
-            className="input-field py-2 text-xs"
-          />
+          <div className="relative flex-1">
+            <input
+              type="text"
+              value={localSearch}
+              onFocus={() => setSidebarSearchOpen(true)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setSidebarSearchOpen(false);
+              }}
+              onChange={(e) => {
+                setLocalSearch(e.target.value);
+                setSidebarSearchOpen(true);
+              }}
+              placeholder="Name, model, SKU..."
+              className="input-field py-2 pr-7 text-xs"
+            />
+            {localSearch && (
+              <button
+                type="button"
+                onClick={() => {
+                  setLocalSearch('');
+                  setSidebarSearchOpen(false);
+                  if (q) updateParam('q', '');
+                }}
+                aria-label="Clear keyword"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-brand-slate hover:text-brand-charcoal"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
           <button type="submit" className="btn-primary px-3 py-2 text-xs" aria-label="Apply search">
             <Search className="h-3.5 w-3.5" />
           </button>
         </form>
+
+        <PredictiveSearchDropdown
+          open={sidebarSearchOpen}
+          query={localSearch}
+          suggestions={sidebarSuggestions}
+          searching={sidebarSearching}
+          compact
+          onSelectCategory={(slug) => {
+            setSidebarSearchOpen(false);
+            setLocalSearch('');
+            const next = new URLSearchParams(searchParams);
+            next.set('category', slug);
+            next.delete('q');
+            next.delete('page');
+            setSearchParams(next);
+            setMobileFiltersOpen(false);
+          }}
+          onSelectBrand={(slug) => {
+            setSidebarSearchOpen(false);
+            setLocalSearch('');
+            const next = new URLSearchParams(searchParams);
+            next.set('brand', slug);
+            next.delete('q');
+            next.delete('page');
+            setSearchParams(next);
+            setMobileFiltersOpen(false);
+          }}
+          onSelectProduct={() => {
+            setSidebarSearchOpen(false);
+            setMobileFiltersOpen(false);
+          }}
+          onSubmitQuery={() => {
+            setSidebarSearchOpen(false);
+            updateParam('q', localSearch.trim());
+            setMobileFiltersOpen(false);
+          }}
+        />
       </div>
 
       {/* Category Filter Dropdown */}
