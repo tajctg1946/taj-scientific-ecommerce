@@ -291,3 +291,65 @@ export const PageSideCashMemoWatermarks: React.FC = () => {
     </>
   );
 };
+
+interface CategoryBackdropProps {
+  imageUrl: string;
+  alt: string;
+}
+
+/**
+ * Fills behind the Search Bar with the selected category's uploaded image
+ * when viewing an individual category on /products.
+ */
+export const SearchBarCategoryBackdrop: React.FC<CategoryBackdropProps> = ({ imageUrl, alt }) => (
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-white select-none"
+  >
+    <img
+      src={imageUrl}
+      alt={alt}
+      className="h-full w-full object-cover object-center opacity-50"
+    />
+    <div className="absolute inset-0 bg-white/25" />
+  </div>
+);
+
+/**
+ * Fills the left and right outer page margins on /products with the selected category's
+ * uploaded image, softly fading toward the white central catalogue area.
+ */
+export const PageSideCategoryBackdrops: React.FC<CategoryBackdropProps> = ({ imageUrl, alt }) => {
+  const railStyle: React.CSSProperties = {
+    width: 'max(0px, calc((100% - 78rem) / 2))',
+  };
+
+  return (
+    <>
+      <div
+        aria-hidden="true"
+        style={railStyle}
+        className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
+      >
+        <img
+          src={imageUrl}
+          alt={alt}
+          className="h-full w-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-l from-white via-white/15 to-transparent" />
+      </div>
+      <div
+        aria-hidden="true"
+        style={railStyle}
+        className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
+      >
+        <img
+          src={imageUrl}
+          alt={alt}
+          className="h-full w-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-white via-white/15 to-transparent" />
+      </div>
+    </>
+  );
+};

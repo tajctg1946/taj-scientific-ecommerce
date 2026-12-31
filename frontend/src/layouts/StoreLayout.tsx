@@ -4,18 +4,35 @@ import { Header } from '../components/layout/Header';
 import { Footer } from '../components/layout/Footer';
 import { CartDrawer } from '../components/layout/CartDrawer';
 import { FloatingChatWidget } from '../components/chat/FloatingChatWidget';
-import { PageSideCashMemoWatermarks } from '../components/layout/CashMemoWatermark';
+import {
+  PageSideCashMemoWatermarks,
+  PageSideCategoryBackdrops,
+} from '../components/layout/CashMemoWatermark';
+import { useSite } from '../context/SiteContext';
 
 export const StoreLayout: React.FC = () => {
   const { pathname, search } = useLocation();
-  const isAllCategoriesProductsPage =
-    pathname === '/products' && !new URLSearchParams(search).get('category');
+  const { categories } = useSite();
+  const isProductsPage = pathname === '/products';
+  const selectedCategoryParam = isProductsPage ? new URLSearchParams(search).get('category') || '' : '';
+  const isAllCategoriesProductsPage = isProductsPage && !selectedCategoryParam;
+  const activeCategory = selectedCategoryParam
+    ? categories.find((c) => c.slug === selectedCategoryParam || c._id === selectedCategoryParam) || null
+    : null;
+  const activeCategoryImage = activeCategory?.image?.url || '';
 
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <Header />
       <main className="relative flex-1 overflow-x-clip">
-        {isAllCategoriesProductsPage && <PageSideCashMemoWatermarks />}
+        {isAllCategoriesProductsPage ? (
+          <PageSideCashMemoWatermarks />
+        ) : isProductsPage && activeCategoryImage ? (
+          <PageSideCategoryBackdrops
+            imageUrl={activeCategoryImage}
+            alt={activeCategory?.name || 'Category background'}
+          />
+        ) : null}
         <Outlet />
       </main>
       <Footer />

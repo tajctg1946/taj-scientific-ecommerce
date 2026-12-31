@@ -13,7 +13,10 @@ import {
   LogOut,
 } from 'lucide-react';
 import { BrandLogo } from '../ui/BrandLogo';
-import { SearchBarCashMemoWatermark } from './CashMemoWatermark';
+import {
+  SearchBarCashMemoWatermark,
+  SearchBarCategoryBackdrop,
+} from './CashMemoWatermark';
 import {
   PredictiveSearchDropdown,
   useSearchPredictions,
@@ -29,8 +32,13 @@ export const Header: React.FC = () => {
   const { cart, setDrawerOpen } = useCart();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const isAllCategoriesProductsPage =
-    pathname === '/products' && !new URLSearchParams(search).get('category');
+  const isProductsPage = pathname === '/products';
+  const selectedCategoryParam = isProductsPage ? new URLSearchParams(search).get('category') || '' : '';
+  const isAllCategoriesProductsPage = isProductsPage && !selectedCategoryParam;
+  const activeCategory = selectedCategoryParam
+    ? categories.find((c) => c.slug === selectedCategoryParam || c._id === selectedCategoryParam) || null
+    : null;
+  const activeCategoryImage = activeCategory?.image?.url || '';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [topBannerVisible, setTopBannerVisible] = useState(true);
@@ -306,7 +314,14 @@ export const Header: React.FC = () => {
 
       {/* Prominent Search Bar Row */}
       <div className="relative border-t border-brand-slate-light/70 bg-white py-2.5">
-        {isAllCategoriesProductsPage && <SearchBarCashMemoWatermark />}
+        {isAllCategoriesProductsPage ? (
+          <SearchBarCashMemoWatermark />
+        ) : isProductsPage && activeCategoryImage ? (
+          <SearchBarCategoryBackdrop
+            imageUrl={activeCategoryImage}
+            alt={activeCategory?.name || 'Category background'}
+          />
+        ) : null}
         <div className="container-page relative z-10" ref={searchBoxRef}>
           <form onSubmit={handleSearchSubmit} className="relative mx-auto max-w-3xl">
             <div className="flex overflow-hidden rounded-md border border-brand-slate-light bg-white shadow-sm focus-within:border-brand-primary focus-within:ring-2 focus-within:ring-brand-primary/15">
