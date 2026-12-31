@@ -27,11 +27,7 @@ export interface AutocompleteResult {
 /**
  * Highlights all case-insensitive occurrences of `query` inside `text`.
  */
-export const HighlightMatch: React.FC<{ text: string; query: string; onGold?: boolean }> = ({
-  text,
-  query,
-  onGold = false,
-}) => {
+export const HighlightMatch: React.FC<{ text: string; query: string }> = ({ text, query }) => {
   const trimmed = query.trim();
   if (!trimmed) return <>{text}</>;
 
@@ -44,11 +40,7 @@ export const HighlightMatch: React.FC<{ text: string; query: string; onGold?: bo
         part.toLowerCase() === trimmed.toLowerCase() ? (
           <mark
             key={idx}
-            className={
-              onGold
-                ? 'rounded-sm bg-[#C89D47]/45 px-0.5 font-extrabold text-[#573A0E] group-hover:bg-white/25 group-hover:text-white'
-                : 'rounded-sm bg-[#E8D29F]/70 px-0.5 font-bold text-[#6E4C17]'
-            }
+            className="bg-transparent font-extrabold text-[#996F2E]"
           >
             {part}
           </mark>
@@ -228,17 +220,15 @@ export const PredictiveSearchDropdown: React.FC<PredictiveSearchDropdownProps> =
                   <p className="mb-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-slate">
                     Categories
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 px-1.5">
                     {suggestions.categories.map((cat) => (
                       <button
                         key={cat._id}
                         type="button"
                         onClick={() => onSelectCategory(cat.slug, cat.name)}
-                        className="group inline-flex items-center rounded-md bg-[#EAD8AE] px-3 py-1.5 text-left text-xs font-semibold text-[#6B4A16] transition-colors hover:bg-brand-gold hover:text-white"
+                        className="py-1 text-left text-xs font-semibold text-[#996F2E] transition-colors hover:text-[#6E4D19] hover:underline"
                       >
-                        <span>
-                          <HighlightMatch text={cat.name} query={trimmed} onGold />
-                        </span>
+                        <HighlightMatch text={cat.name} query={trimmed} />
                       </button>
                     ))}
                   </div>
@@ -251,17 +241,15 @@ export const PredictiveSearchDropdown: React.FC<PredictiveSearchDropdownProps> =
                   <p className="mb-1.5 px-1.5 text-[10px] font-bold uppercase tracking-wider text-brand-slate">
                     Brands
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 px-1.5">
                     {suggestions.brands.map((b) => (
                       <button
                         key={b._id}
                         type="button"
                         onClick={() => onSelectBrand(b.slug, b.name)}
-                        className="group inline-flex items-center rounded-md bg-[#EAD8AE] px-3 py-1.5 text-left text-xs font-semibold text-[#6B4A16] transition-colors hover:bg-brand-gold hover:text-white"
+                        className="py-1 text-left text-xs font-semibold text-[#996F2E] transition-colors hover:text-[#6E4D19] hover:underline"
                       >
-                        <span>
-                          <HighlightMatch text={b.name} query={trimmed} onGold />
-                        </span>
+                        <HighlightMatch text={b.name} query={trimmed} />
                       </button>
                     ))}
                   </div>
