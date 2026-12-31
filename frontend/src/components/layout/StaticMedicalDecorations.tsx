@@ -102,11 +102,7 @@ export const SearchBarMedicalBackdrop: React.FC = () => {
     <div
       ref={stripRef}
       aria-hidden="true"
-      style={{
-        background:
-          'linear-gradient(135deg, #FFFDF5 0%, #FBF3DC 24%, #E8C984 50%, #FBF3DC 76%, #FFFDF5 100%)',
-      }}
-      className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-white select-none"
     >
       {items.map((item) => (
         <div
@@ -199,14 +195,10 @@ const SideMarginRail: React.FC<SideRailProps> = ({ side, seedOffset }) => {
       aria-hidden="true"
       style={{
         width: 'max(0px, calc((100% - 78rem) / 2))',
-        background:
-          'linear-gradient(135deg, #FFFDF5 0%, #FBF3DC 24%, #E8C984 50%, #FBF3DC 76%, #FFFDF5 100%)',
       }}
       className={`pointer-events-none absolute inset-y-0 ${
-        side === 'left'
-          ? 'left-0 border-r border-brand-gold/45'
-          : 'right-0 border-l border-brand-gold/45'
-      } z-[5] hidden overflow-hidden select-none xl:block`}
+        side === 'left' ? 'left-0' : 'right-0'
+      } z-[5] hidden overflow-hidden bg-white select-none xl:block`}
     >
       {placements.map((item) => (
         <div

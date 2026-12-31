@@ -348,10 +348,8 @@ export const Header: React.FC = () => {
 
       {/* Prominent Search Bar Row */}
       <div
-        className={`relative border-t py-2.5 ${
-          isProductsPage
-            ? 'border-brand-gold/45 bg-transparent'
-            : 'border-brand-slate-light/70 bg-brand-surface/80'
+        className={`relative border-t border-brand-slate-light/70 py-2.5 ${
+          isProductsPage ? 'bg-white' : 'bg-brand-surface/80'
         }`}
       >
         {isProductsPage && <SearchBarMedicalBackdrop />}
