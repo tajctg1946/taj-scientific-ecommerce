@@ -1,14 +1,35 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import { ShoppingBag, Plus, Minus, Trash2, ArrowRight, Package, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ShoppingBag, Plus, Minus, Trash2, ArrowRight, Package, ShieldCheck, Loader2 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { formatBDT } from '../utils/format';
 import { EmptyState } from '../components/ui/EmptyState';
 
 export const CartPage: React.FC = () => {
-  const { cart, loading, updateQuantity, removeItem, clearCart } = useCart();
+  const {
+    cart,
+    loading,
+    busyItemIds,
+    isAnyCartUpdating,
+    refreshCart,
+    updateQuantity,
+    removeItem,
+    clearCart,
+  } = useCart();
   const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const [openingCheckout, setOpeningCheckout] = useState(false);
+
+  const handleProceedToCheckout = async () => {
+    setOpeningCheckout(true);
+    try {
+      await refreshCart();
+      navigate('/checkout');
+    } finally {
+      setOpeningCheckout(false);
+    }
+  };
 
   return (
     <div className="container-page py-8 lg:py-10">
@@ -50,7 +71,9 @@ export const CartPage: React.FC = () => {
           <div className="lg:col-span-8">
             <div className="card-surface overflow-hidden">
               <ul className="divide-y divide-brand-slate-light/70">
-                {cart.items.map((item) => (
+                {cart.items.map((item) => {
+                  const isBusy = Boolean(busyItemIds[item.productId]);
+                  return (
                   <li key={item.productId} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
                     <Link
                       to={`/products/${item.slug}`}
@@ -80,7 +103,9 @@ export const CartPage: React.FC = () => {
                         <span className="font-semibold text-brand-primary tabular-nums">
                           {formatBDT(item.unitPrice)}
                         </span>
-                        <span className="text-xs text-brand-slate">Stock available: {item.stock}</span>
+                        <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                          In Stock
+                        </span>
                       </div>
                     </div>
 
@@ -88,18 +113,23 @@ export const CartPage: React.FC = () => {
                       <div className="inline-flex items-center rounded-md border border-brand-slate-light bg-white">
                         <button
                           type="button"
+                          disabled={isBusy}
                           onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                          className="px-2.5 py-1.5 text-brand-slate hover:bg-brand-surface"
+                          className="px-2.5 py-1.5 text-brand-slate hover:bg-brand-surface disabled:opacity-40"
                           aria-label="Decrease quantity"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
-                        <span className="min-w-[2.25rem] text-center text-sm font-semibold tabular-nums">
-                          {item.quantity}
+                        <span className="flex min-w-[2.25rem] items-center justify-center text-center text-sm font-semibold tabular-nums">
+                          {isBusy ? (
+                            <Loader2 className="h-4 w-4 animate-spin text-brand-primary" />
+                          ) : (
+                            item.quantity
+                          )}
                         </span>
                         <button
                           type="button"
-                          disabled={item.quantity >= item.stock}
+                          disabled={isBusy || item.quantity >= item.stock}
                           onClick={() => updateQuantity(item.productId, item.quantity + 1)}
                           className="px-2.5 py-1.5 text-brand-slate hover:bg-brand-surface disabled:opacity-40"
                           aria-label="Increase quantity"
@@ -109,13 +139,18 @@ export const CartPage: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="font-heading text-base font-bold text-brand-charcoal tabular-nums">
+                        <span
+                          className={`font-heading text-base font-bold text-brand-charcoal tabular-nums transition-opacity ${
+                            isBusy ? 'opacity-50' : ''
+                          }`}
+                        >
                           {formatBDT(item.lineTotal)}
                         </span>
                         <button
                           type="button"
+                          disabled={isBusy}
                           onClick={() => removeItem(item.productId)}
-                          className="text-brand-slate transition-colors hover:text-red-600"
+                          className="text-brand-slate transition-colors hover:text-red-600 disabled:opacity-40"
                           aria-label="Remove item"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -123,7 +158,8 @@ export const CartPage: React.FC = () => {
                       </div>
                     </div>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -148,10 +184,24 @@ export const CartPage: React.FC = () => {
                 </span>
               </div>
 
-              <Link to="/checkout" className="btn-primary mt-6 w-full py-3">
-                Proceed to Checkout
-                <ArrowRight className="h-4 w-4" />
-              </Link>
+              <button
+                type="button"
+                disabled={openingCheckout || isAnyCartUpdating}
+                onClick={handleProceedToCheckout}
+                className="btn-primary mt-6 w-full py-3"
+              >
+                {openingCheckout || isAnyCartUpdating ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>{isAnyCartUpdating ? 'Updating Cart...' : 'Opening Checkout...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Proceed to Checkout</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
 
               {!isAuthenticated && (
                 <p className="mt-3 text-center text-xs text-brand-slate">

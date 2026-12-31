@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingCart, Eye, Package, BellRing } from 'lucide-react';
+import { ShoppingCart, Eye, Package, BellRing, Loader2 } from 'lucide-react';
 import type { Product } from '../../types';
 import { formatBDT, getAvailabilityLabel, getEffectivePrice, getPrimaryImage, hasValidDiscount } from '../../utils/format';
 import { useCart } from '../../context/CartContext';
@@ -11,7 +11,8 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
-  const { addToCart } = useCart();
+  const { addToCart, busyItemIds } = useCart();
+  const isAdding = Boolean(busyItemIds[product._id]);
   const primaryImage = getPrimaryImage(product.images);
   const effectivePrice = getEffectivePrice(product.price, product.discountPrice);
   const hasDiscount = hasValidDiscount(product.price, product.discountPrice);
@@ -114,11 +115,21 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
             {canAdd ? (
               <button
                 type="button"
+                disabled={isAdding}
                 onClick={() => addToCart(product, 1)}
                 className="btn-primary px-3 py-2 text-xs"
               >
-                <ShoppingCart className="h-3.5 w-3.5" />
-                Add to Cart
+                {isAdding ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    Adding...
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="h-3.5 w-3.5" />
+                    Add to Cart
+                  </>
+                )}
               </button>
             ) : product.availabilityStatus !== 'discontinued' ? (
               <Link

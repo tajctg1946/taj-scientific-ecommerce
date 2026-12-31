@@ -851,7 +851,14 @@ export const CheckoutPage: React.FC = () => {
               disabled={submitting || availableMethods.length === 0}
               className="btn-primary mt-6 w-full py-3"
             >
-              {submitting ? 'Confirming Order...' : `Confirm Order (${formatBDT(grandTotal)})`}
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Confirming Order...</span>
+                </>
+              ) : (
+                `Confirm Order (${formatBDT(grandTotal)})`
+              )}
             </button>
 
             <div className="mt-4 flex items-start gap-2 text-[11px] text-brand-slate">

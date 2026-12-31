@@ -1,12 +1,34 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, Package } from 'lucide-react';
+import { X, ShoppingBag, Plus, Minus, Trash2, ArrowRight, Package, Loader2 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { formatBDT } from '../../utils/format';
 
 export const CartDrawer: React.FC = () => {
-  const { cart, drawerOpen, setDrawerOpen, updateQuantity, removeItem } = useCart();
+  const {
+    cart,
+    busyItemIds,
+    isAnyCartUpdating,
+    drawerOpen,
+    setDrawerOpen,
+    refreshCart,
+    updateQuantity,
+    removeItem,
+  } = useCart();
+  const navigate = useNavigate();
+  const [openingCheckout, setOpeningCheckout] = useState(false);
+
+  const handleCheckoutClick = async () => {
+    setOpeningCheckout(true);
+    try {
+      await refreshCart();
+      setDrawerOpen(false);
+      navigate('/checkout');
+    } finally {
+      setOpeningCheckout(false);
+    }
+  };
 
   return (
     <AnimatePresence>
@@ -63,7 +85,9 @@ export const CartDrawer: React.FC = () => {
                 </div>
               ) : (
                 <ul className="divide-y divide-brand-slate-light/70">
-                  {cart.items.map((item) => (
+                  {cart.items.map((item) => {
+                    const isBusy = Boolean(busyItemIds[item.productId]);
+                    return (
                     <li key={item.productId} className="flex gap-3.5 py-4">
                       <Link
                         to={`/products/${item.slug}`}
@@ -90,21 +114,26 @@ export const CartDrawer: React.FC = () => {
                           {formatBDT(item.unitPrice)} each
                         </span>
                         <div className="mt-auto flex items-center justify-between pt-2">
-                          <div className="inline-flex items-center rounded border border-brand-slate-light">
+                          <div className="inline-flex items-center rounded border border-brand-slate-light bg-white">
                             <button
                               type="button"
+                              disabled={isBusy}
                               onClick={() => updateQuantity(item.productId, item.quantity - 1)}
-                              className="px-2 py-1 text-brand-slate hover:bg-brand-surface hover:text-brand-charcoal"
+                              className="px-2 py-1 text-brand-slate hover:bg-brand-surface hover:text-brand-charcoal disabled:opacity-40"
                               aria-label="Decrease quantity"
                             >
                               <Minus className="h-3.5 w-3.5" />
                             </button>
-                            <span className="min-w-[2rem] text-center text-xs font-semibold tabular-nums">
-                              {item.quantity}
+                            <span className="flex min-w-[2rem] items-center justify-center text-center text-xs font-semibold tabular-nums">
+                              {isBusy ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-primary" />
+                              ) : (
+                                item.quantity
+                              )}
                             </span>
                             <button
                               type="button"
-                              disabled={item.quantity >= item.stock}
+                              disabled={isBusy || item.quantity >= item.stock}
                               onClick={() => updateQuantity(item.productId, item.quantity + 1)}
                               className="px-2 py-1 text-brand-slate hover:bg-brand-surface hover:text-brand-charcoal disabled:opacity-40"
                               aria-label="Increase quantity"
@@ -113,13 +142,18 @@ export const CartDrawer: React.FC = () => {
                             </button>
                           </div>
                           <div className="flex items-center gap-2.5">
-                            <span className="text-sm font-bold text-brand-primary tabular-nums">
+                            <span
+                              className={`text-sm font-bold text-brand-primary tabular-nums transition-opacity ${
+                                isBusy ? 'opacity-50' : ''
+                              }`}
+                            >
                               {formatBDT(item.lineTotal)}
                             </span>
                             <button
                               type="button"
+                              disabled={isBusy}
                               onClick={() => removeItem(item.productId)}
-                              className="text-brand-slate hover:text-red-600"
+                              className="text-brand-slate hover:text-red-600 disabled:opacity-40"
                               aria-label="Remove item"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -128,7 +162,8 @@ export const CartDrawer: React.FC = () => {
                         </div>
                       </div>
                     </li>
-                  ))}
+                    );
+                  })}
                 </ul>
               )}
             </div>
@@ -152,14 +187,24 @@ export const CartDrawer: React.FC = () => {
                   >
                     View Cart
                   </Link>
-                  <Link
-                    to="/checkout"
-                    onClick={() => setDrawerOpen(false)}
+                  <button
+                    type="button"
+                    disabled={openingCheckout || isAnyCartUpdating}
+                    onClick={handleCheckoutClick}
                     className="btn-primary w-full"
                   >
-                    Checkout
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
+                    {openingCheckout || isAnyCartUpdating ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>{isAnyCartUpdating ? 'Updating...' : 'Loading...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Checkout</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
             )}

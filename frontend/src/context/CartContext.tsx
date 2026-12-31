@@ -49,6 +49,8 @@ function writeGuestCart(items: CartItem[]) {
 interface CartContextValue {
   cart: CartState;
   loading: boolean;
+  busyItemIds: Record<string, boolean>;
+  isAnyCartUpdating: boolean;
   drawerOpen: boolean;
   setDrawerOpen: (open: boolean) => void;
   refreshCart: () => Promise<void>;
@@ -65,7 +67,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const toast = useToast();
   const [cart, setCart] = useState<CartState>(EMPTY_CART);
   const [loading, setLoading] = useState(false);
+  const [busyItemIds, setBusyItemIds] = useState<Record<string, boolean>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
+
+  const setItemBusy = useCallback((productId: string, busy: boolean) => {
+    setBusyItemIds((prev) => {
+      if (busy) return { ...prev, [productId]: true };
+      const next = { ...prev };
+      delete next[productId];
+      return next;
+    });
+  }, []);
 
   const refreshCart = useCallback(async () => {
     if (!isAuthenticated) {
@@ -145,6 +157,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      setItemBusy(product._id, true);
       try {
         const { data } = await api.post('/cart/items', { productId: product._id, quantity });
         setCart(data.cart || EMPTY_CART);
@@ -152,9 +165,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setDrawerOpen(true);
       } catch (err) {
         toast.error(extractErrorMessage(err, 'Could not add product to cart.'));
+      } finally {
+        setItemBusy(product._id, false);
       }
     },
-    [isAuthenticated, toast]
+    [isAuthenticated, toast, setItemBusy]
   );
 
   const updateQuantity = useCallback(
@@ -181,14 +196,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      setItemBusy(productId, true);
       try {
         const { data } = await api.patch(`/cart/items/${productId}`, { quantity });
         setCart(data.cart || EMPTY_CART);
       } catch (err) {
         toast.error(extractErrorMessage(err, 'Could not update quantity.'));
+      } finally {
+        setItemBusy(productId, false);
       }
     },
-    [isAuthenticated, toast]
+    [isAuthenticated, toast, setItemBusy]
   );
 
   const removeItem = useCallback(
@@ -201,15 +219,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      setItemBusy(productId, true);
       try {
         const { data } = await api.delete(`/cart/items/${productId}`);
         setCart(data.cart || EMPTY_CART);
         toast.info('Item removed from cart.');
       } catch (err) {
         toast.error(extractErrorMessage(err, 'Could not remove item.'));
+      } finally {
+        setItemBusy(productId, false);
       }
     },
-    [isAuthenticated, toast]
+    [isAuthenticated, toast, setItemBusy]
   );
 
   const clearCart = useCallback(async () => {
@@ -226,11 +247,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [isAuthenticated]);
 
+  const isAnyCartUpdating = Object.keys(busyItemIds).length > 0;
+
   return (
     <CartContext.Provider
       value={{
         cart,
         loading,
+        busyItemIds,
+        isAnyCartUpdating,
         drawerOpen,
         setDrawerOpen,
         refreshCart,

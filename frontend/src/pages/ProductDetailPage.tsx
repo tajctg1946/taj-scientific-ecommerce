@@ -35,7 +35,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { addToCart } = useCart();
+  const { addToCart, busyItemIds } = useCart();
   const { settings } = useSite();
   const { user } = useAuth();
   const toast = useToast();
@@ -362,11 +362,21 @@ export const ProductDetailPage: React.FC = () => {
 
                 <button
                   type="button"
+                  disabled={Boolean(busyItemIds[product._id])}
                   onClick={() => addToCart(product, quantity)}
                   className="btn-primary flex-1 py-3"
                 >
-                  <ShoppingCart className="h-4 w-4" />
-                  Add to Cart
+                  {busyItemIds[product._id] ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Adding to Cart...
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingCart className="h-4 w-4" />
+                      Add to Cart
+                    </>
+                  )}
                 </button>
               </div>
             ) : isOutOfStock ? (
