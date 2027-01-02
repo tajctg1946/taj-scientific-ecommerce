@@ -34,7 +34,9 @@ export const StoreLayout: React.FC = () => {
           imageUrl={activeCategoryImage}
           alt={activeCategory?.name || 'Category background'}
         />
-        <Outlet />
+        <div className="relative z-10">
+          <Outlet />
+        </div>
       </main>
       <Footer />
       <CartDrawer />

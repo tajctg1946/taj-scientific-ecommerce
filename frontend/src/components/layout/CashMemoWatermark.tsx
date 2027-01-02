@@ -317,10 +317,9 @@ export const ProductsSearchBackdrop: React.FC<ProductsBackdropState> = ({
 };
 
 /**
- * Smoothly crossfading Left & Right outer side margin backdrops on /products:
- * - "all": Cash Memo scientific line-art watermark on white
- * - "category": Selected category's uploaded image with soft inner white fade
- * - "none": Smooth fade out to clean white
+ * Single continuous full-width backdrop behind /products with a pure white center mask
+ * so ONLY the left and right outer margins reveal the left and right sides of the single
+ * image (never repeating the same cropped object on both sides).
  */
 export const ProductsSideBackdrops: React.FC<ProductsBackdropState> = ({
   mode,
@@ -328,10 +327,6 @@ export const ProductsSideBackdrops: React.FC<ProductsBackdropState> = ({
   imageUrl = '',
   alt = '',
 }) => {
-  const railStyle: React.CSSProperties = {
-    width: 'max(0px, calc((100% - 78rem) / 2))',
-  };
-
   const activeKey =
     mode === 'all'
       ? 'side-all-categories'
@@ -340,72 +335,48 @@ export const ProductsSideBackdrops: React.FC<ProductsBackdropState> = ({
       : null;
 
   return (
-    <>
-      {/* Left Outer Margin */}
-      <div
-        aria-hidden="true"
-        style={railStyle}
-        className="pointer-events-none absolute inset-y-0 left-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
-      >
-        <AnimatePresence initial={false}>
-          {activeKey && (
-            <motion.div
-              key={`left-${activeKey}`}
-              initial={{ opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={BACKDROP_TRANSITION}
-              className="absolute inset-0 will-change-transform"
-            >
-              {mode === 'all' ? (
-                <CashMemoPatternSvg patternId="taj-cashmemo-left-pattern" scale={0.92} />
-              ) : (
-                <>
-                  <img
-                    src={imageUrl}
-                    alt={alt}
-                    className="h-full w-full object-cover object-center opacity-45"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-l from-white via-white/15 to-transparent" />
-                </>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden bg-white select-none xl:block"
+    >
+      {/* Single full-width continuous backdrop layer */}
+      <AnimatePresence initial={false}>
+        {activeKey && (
+          <motion.div
+            key={activeKey}
+            initial={{ opacity: 0, scale: 1.03 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0 }}
+            transition={BACKDROP_TRANSITION}
+            className="absolute inset-0 will-change-transform"
+          >
+            {mode === 'all' ? (
+              <CashMemoPatternSvg patternId="taj-cashmemo-side-pattern" scale={0.92} />
+            ) : (
+              <img
+                src={imageUrl}
+                alt={alt}
+                className="h-full w-full object-cover object-center opacity-45"
+              />
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-      {/* Right Outer Margin */}
+      {/* Pure white center mask covering the middle catalogue column, softly feathered into the sides */}
       <div
-        aria-hidden="true"
-        style={railStyle}
-        className="pointer-events-none absolute inset-y-0 right-0 z-[5] hidden overflow-hidden bg-white select-none xl:block"
+        style={{ width: '78rem' }}
+        className="relative mx-auto h-full bg-white"
       >
-        <AnimatePresence initial={false}>
-          {activeKey && (
-            <motion.div
-              key={`right-${activeKey}`}
-              initial={{ opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={BACKDROP_TRANSITION}
-              className="absolute inset-0 will-change-transform"
-            >
-              {mode === 'all' ? (
-                <CashMemoPatternSvg patternId="taj-cashmemo-right-pattern" scale={0.92} />
-              ) : (
-                <>
-                  <img
-                    src={imageUrl}
-                    alt={alt}
-                    className="h-full w-full object-cover object-center opacity-45"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-r from-white via-white/15 to-transparent" />
-                </>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        <div
+          style={{ width: 'clamp(20px, 4vw, 64px)' }}
+          className="pointer-events-none absolute inset-y-0 right-full bg-gradient-to-l from-white via-white/30 to-transparent"
+        />
+        <div
+          style={{ width: 'clamp(20px, 4vw, 64px)' }}
+          className="pointer-events-none absolute inset-y-0 left-full bg-gradient-to-r from-white via-white/30 to-transparent"
+        />
       </div>
-    </>
+    </div>
   );
 };
